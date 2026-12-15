@@ -19,7 +19,7 @@ import {
   Icon,
   Loading,
   Modal,
-  ProgressBar,
+  ProgressRing,
   Tabs,
   Textarea,
   useToast,
@@ -91,6 +91,14 @@ export function pickPhase(data: RunnerCurrent): Phase {
   )
 }
 
+/** A run's items for one phase are all checked. */
+export function phaseComplete(data: RunnerCurrent, phase: Phase): boolean {
+  const list = data.items.filter((i) => i.phase === phase)
+  return list.length > 0 && list.every((i) => !!data.run?.items[i.itemId]?.done)
+}
+
+type View = Phase | 'training'
+
 export function credKey(cred: RunnerCredential) {
   return cred.kind === 'link'
     ? `link:${cred.slug}`
@@ -140,7 +148,7 @@ export function RunnerView({
     () => void qc.invalidateQueries({ queryKey: key }),
   )
 
-  const [phase, setPhase] = useState<Phase | null>(null)
+  const [phase, setPhase] = useState<View | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [reporting, setReporting] = useState<RunnerItem | null>(null)
   const [viewing, setViewing] = useState<Training | null>(null)
@@ -155,14 +163,22 @@ export function RunnerView({
   const activePhase = phase ?? (data ? pickPhase(data) : 'setup')
 
   const toggle = useMutation({
-    mutationFn: ({ item, done }: { item: RunnerItem; done: boolean }) =>
+    mutationFn: ({
+      item,
+      done,
+      note,
+    }: {
+      item: RunnerItem
+      done: boolean
+      note?: string | null
+    }) =>
       unwrap(
         client.PUT('/api/v1/runner/runs/{runId}/items/{itemId}', {
           params: { path: { runId: data!.run!.id, itemId: item.itemId } },
-          body: { done },
+          body: note === undefined ? { done } : { done, note },
         }),
       ),
-    onMutate: async ({ item, done }) => {
+    onMutate: async ({ item, done, note }) => {
       await qc.cancelQueries({ queryKey: key })
       const prev = qc.getQueryData<RunnerCurrent>(key)
       if (prev?.run) {
@@ -176,7 +192,10 @@ export function RunnerView({
               [item.itemId]: {
                 done,
                 doneAt: done ? now : null,
-                note: prev.run.items[item.itemId]?.note ?? null,
+                note:
+                  note === undefined
+                    ? (prev.run.items[item.itemId]?.note ?? null)
+                    : note,
                 updatedAt: now,
               },
             },
@@ -200,15 +219,16 @@ export function RunnerView({
   if (!data) return null
 
   const isDone = (id: string) => !!data.run?.items[id]?.done
-  const items = data.items.filter((i) => i.phase === activePhase)
+  const items =
+    activePhase === 'training'
+      ? []
+      : data.items.filter((i) => i.phase === activePhase)
   const readOnly = data.readOnly || !data.run
   const sel = data.items.find((i) => i.itemId === selected) ?? null
   const progress = data.run?.progress
   const trainingFor = (item: RunnerItem) =>
     data.training.filter((t) => item.trainingIds.includes(t.id))
-  const roleTraining = data.training.filter((t) =>
-    t.attachments.some((a) => a.roleId === roleId && a.itemId === null),
-  )
+  const itemTitle = new Map(data.items.map((i) => [i.itemId, i.title]))
   const fetchFile = (id: string) =>
     rawFetch(`/api/v1/runner/files/${id}`, { cred })
 
@@ -226,8 +246,19 @@ export function RunnerView({
 
   const detail = (item: RunnerItem) => (
     <ItemDetail
+      key={item.itemId}
       item={item}
       training={trainingFor(item)}
+      note={data.run?.items[item.itemId]?.note ?? null}
+      canEdit={!readOnly}
+      saving={toggle.isPending}
+      onSaveNote={(note) => {
+        onActivity?.()
+        toggle.mutate(
+          { item, done: isDone(item.itemId), note },
+          { onSuccess: () => toast('Note saved') },
+        )
+      }}
       canReport={!!data.run && !data.readOnly}
       onReport={() => setReporting(item)}
       onTraining={setViewing}
@@ -272,22 +303,18 @@ export function RunnerView({
           </div>
         </div>
         {progress && (
-          <div
-            className={cx(
-              'flex flex-col gap-1.5',
-              layout === 'phone' ? 'w-full' : 'min-w-40 items-end',
+          <div className="flex items-center gap-3">
+            {layout === 'station' && (
+              <div className="text-right text-sm text-soft">
+                {progress.pct === 100
+                  ? 'All done'
+                  : `${progress.done} of ${progress.total}`}
+              </div>
             )}
-          >
-            <div className="text-sm text-soft">
-              <span className="text-lg font-bold text-ink">
-                {progress.pct}%
-              </span>{' '}
-              · {progress.done} of {progress.total}
-            </div>
-            <ProgressBar
+            <ProgressRing
               pct={progress.pct}
-              tone={progress.pct === 100 ? 'ok' : 'info'}
-              className={layout === 'phone' ? 'w-full' : 'w-40'}
+              size={layout === 'station' ? 64 : 52}
+              label={<span className="text-sm font-bold">{progress.pct}%</span>}
             />
           </div>
         )}
@@ -322,74 +349,122 @@ export function RunnerView({
               setPhase(p)
               setSelected(null)
             }}
-            options={PHASES.map((p) => {
-              const list = data.items.filter((i) => i.phase === p)
-              return {
-                value: p,
-                label: `${PHASE_LABEL[p]} ${list.filter((i) => isDone(i.itemId)).length}/${list.length}`,
-              }
-            })}
+            options={[
+              ...PHASES.map((p) => {
+                const list = data.items.filter((i) => i.phase === p)
+                return {
+                  value: p as View,
+                  label: (
+                    <>
+                      {phaseComplete(data, p) && (
+                        <Icon
+                          name="check"
+                          size={18}
+                          strokeWidth={3}
+                          className="text-ok"
+                        />
+                      )}
+                      {`${PHASE_LABEL[p]} ${list.filter((i) => isDone(i.itemId)).length}/${list.length}`}
+                    </>
+                  ),
+                }
+              }),
+              ...(data.training.length
+                ? [
+                    {
+                      value: 'training' as View,
+                      label: 'Training',
+                      count: data.training.length,
+                    },
+                  ]
+                : []),
+            ]}
           />
-          <div
-            className={cx(
-              layout === 'station' &&
-                'grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]',
-            )}
-          >
-            <ul
+          {activePhase === 'training' ? (
+            <section
               className="flex flex-col gap-2.5"
-              aria-label={`${PHASE_LABEL[activePhase]} steps`}
+              aria-label={`Training for ${data.role.name}`}
             >
-              {items.length === 0 && (
-                <li className="rounded-xl border border-line bg-card p-5 text-sm text-muted">
-                  Nothing in {PHASE_LABEL[activePhase]}.
-                </li>
-              )}
-              {items.map((item) => (
-                <li key={item.itemId}>
-                  <ItemRow
-                    item={item}
-                    done={isDone(item.itemId)}
-                    selected={selected === item.itemId}
-                    readOnly={readOnly}
-                    large={layout === 'station'}
-                    onToggle={() => onToggle(item)}
-                    onSelect={() => onSelect(item)}
-                  />
-                  {layout === 'phone' && selected === item.itemId && (
-                    <div className="mt-2">{detail(item)}</div>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {layout === 'station' && (
-              <aside className="lg:sticky lg:top-4 lg:self-start">
-                {sel ? (
-                  detail(sel)
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
-                    Tap a step’s name to see its details, tips and training, or
-                    to report a problem.
+              {data.training.map((t) => {
+                const items = t.attachments
+                  .filter((a) => a.roleId === roleId && a.itemId)
+                  .map((a) => itemTitle.get(a.itemId!))
+                  .filter(Boolean)
+                return (
+                  <div key={t.id} className="flex flex-col gap-1">
+                    <TrainingButton
+                      training={t}
+                      onOpen={() => {
+                        onActivity?.()
+                        setViewing(t)
+                      }}
+                    />
+                    <span className="px-1 text-xs text-muted">
+                      {items.length
+                        ? `For: ${items.join(', ')}`
+                        : `For all of ${data.role.name}`}
+                    </span>
                   </div>
-                )}
-              </aside>
-            )}
-          </div>
-          {roleTraining.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-soft">
-                Training for {data.role.name}
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {roleTraining.map((t) => (
-                  <TrainingButton
-                    key={t.id}
-                    training={t}
-                    onOpen={() => setViewing(t)}
-                  />
-                ))}
-              </div>
+                )
+              })}
             </section>
+          ) : (
+            <>
+              {phaseComplete(data, activePhase) && (
+                <div
+                  role="status"
+                  className="flex items-center gap-2 rounded-xl border border-ok/30 bg-ok-bg px-4 py-3 text-sm font-semibold text-ok"
+                >
+                  <Icon name="check" size={18} strokeWidth={3} />
+                  {PHASE_LABEL[activePhase]} complete
+                </div>
+              )}
+              <div
+                className={cx(
+                  layout === 'station' &&
+                    'grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]',
+                )}
+              >
+                <ul
+                  className="flex flex-col gap-2.5"
+                  aria-label={`${PHASE_LABEL[activePhase]} steps`}
+                >
+                  {items.length === 0 && (
+                    <li className="rounded-xl border border-line bg-card p-5 text-sm text-muted">
+                      Nothing in {PHASE_LABEL[activePhase]}.
+                    </li>
+                  )}
+                  {items.map((item) => (
+                    <li key={item.itemId}>
+                      <ItemRow
+                        item={item}
+                        done={isDone(item.itemId)}
+                        selected={selected === item.itemId}
+                        readOnly={readOnly}
+                        large={layout === 'station'}
+                        onToggle={() => onToggle(item)}
+                        onSelect={() => onSelect(item)}
+                      />
+                      {layout === 'phone' && selected === item.itemId && (
+                        <div className="mt-2">{detail(item)}</div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {layout === 'station' && (
+                  <aside className="lg:sticky lg:top-4 lg:self-start">
+                    {sel ? (
+                      detail(sel)
+                    ) : (
+                      <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
+                        Tap a step’s name to see its details, tips and training,
+                        or to report a problem.
+                      </div>
+                    )}
+                  </aside>
+                )}
+              </div>
+            </>
           )}
         </>
       )}
@@ -530,6 +605,10 @@ function TrainingButton({
 function ItemDetail({
   item,
   training,
+  note,
+  canEdit,
+  saving,
+  onSaveNote,
   canReport,
   onReport,
   onTraining,
@@ -537,11 +616,17 @@ function ItemDetail({
 }: {
   item: RunnerItem
   training: Training[]
+  note: string | null
+  canEdit: boolean
+  saving: boolean
+  onSaveNote: (note: string | null) => void
   canReport: boolean
   onReport: () => void
   onTraining: (t: Training) => void
   compact: boolean
 }) {
+  const [draft, setDraft] = useState(note ?? '')
+  const [editing, setEditing] = useState(false)
   return (
     <div
       className={cx(
@@ -573,11 +658,76 @@ function ItemDetail({
       {training.map((t) => (
         <TrainingButton key={t.id} training={t} onOpen={() => onTraining(t)} />
       ))}
-      {canReport && (
-        <Button onClick={onReport} className="self-start">
-          <Icon name="flag" size={18} /> Report a problem
-        </Button>
-      )}
+      {editing ? (
+        <div className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-medium text-soft">Note</span>
+            <Textarea
+              rows={3}
+              maxLength={1000}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Anything the next person should know"
+              autoFocus
+            />
+          </label>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="primary"
+              busy={saving}
+              onClick={() => {
+                onSaveNote(draft.trim() || null)
+                setEditing(false)
+              }}
+            >
+              Save note
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setDraft(note ?? '')
+                setEditing(false)
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : note ? (
+        <div className="rounded-xl border border-line bg-raised px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-soft">
+          <strong className="text-ink">Note:</strong> {note}
+          {canEdit && (
+            <button
+              type="button"
+              className="ml-2 font-semibold text-accent-2 underline"
+              onClick={() => {
+                setDraft(note ?? '')
+                setEditing(true)
+              }}
+            >
+              Edit
+            </button>
+          )}
+        </div>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {canEdit && !editing && !note && (
+          <Button
+            onClick={() => {
+              setDraft(note ?? '')
+              setEditing(true)
+            }}
+          >
+            <Icon name="edit" size={18} /> Add a note
+          </Button>
+        )}
+        {canReport && (
+          <Button onClick={onReport}>
+            <Icon name="flag" size={18} /> Report a problem
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

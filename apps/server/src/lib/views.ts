@@ -464,6 +464,7 @@ export async function buildRecap(
     reportsRaised: 0,
     reportsResolved: 0,
     roles: [],
+    runs: [],
   }
   if (!anchor) return empty
 
@@ -503,6 +504,7 @@ export async function buildRecap(
     }
   >()
   let setupWorst: number | null = null
+  const outRuns: Out<typeof C.RecapRun>[] = []
 
   for (const run of runs) {
     const role = roleById.get(run.roleId.toHexString())
@@ -557,7 +559,23 @@ export async function buildRecap(
         setupWorst = setupWorst === null ? before : Math.min(setupWorst, before)
     }
     perRole.set(role._id.toHexString(), agg)
+    const runDone = items.filter((i) => run.items[i.itemId]?.done).length
+    outRuns.push({
+      runId: run._id.toHexString(),
+      serviceId: service._id.toHexString(),
+      serviceName: service.name,
+      serviceStartLocal: service.startLocal,
+      roleId: role._id.toHexString(),
+      roleName: role.name,
+      pct: items.length ? Math.round((runDone / items.length) * 100) : 0,
+      closed: !!run.closedAt,
+    })
   }
+  outRuns.sort(
+    (a, b) =>
+      a.serviceStartLocal.localeCompare(b.serviceStartLocal) ||
+      a.roleName.localeCompare(b.roleName),
+  )
 
   const avg = (xs: number[]) =>
     xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null
@@ -591,5 +609,6 @@ export async function buildRecap(
     reportsRaised: reports.length,
     reportsResolved: reports.filter((r) => r.status === 'resolved').length,
     roles: outRoles,
+    runs: outRuns,
   }
 }

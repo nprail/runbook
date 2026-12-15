@@ -67,6 +67,9 @@
                     },
                     "setupRequired": {
                       "type": "boolean"
+                    },
+                    "brandColor": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -75,7 +78,8 @@
                     "version",
                     "apiVersion",
                     "minApiVersion",
-                    "setupRequired"
+                    "setupRequired",
+                    "brandColor"
                   ],
                   "additionalProperties": false
                 }
@@ -3739,6 +3743,54 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "runId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "serviceId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "serviceName": {
+                            "type": "string"
+                          },
+                          "serviceStartLocal": {
+                            "type": "string",
+                            "example": "2026-12-14T09:00",
+                            "description": "Floating local date-time, never converted to UTC"
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "roleName": {
+                            "type": "string"
+                          },
+                          "pct": {
+                            "type": "number"
+                          },
+                          "closed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "runId",
+                          "serviceId",
+                          "serviceName",
+                          "serviceStartLocal",
+                          "roleId",
+                          "roleName",
+                          "pct",
+                          "closed"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -3749,7 +3801,8 @@
                     "mostSkipped",
                     "reportsRaised",
                     "reportsResolved",
-                    "roles"
+                    "roles",
+                    "runs"
                   ],
                   "additionalProperties": false
                 }

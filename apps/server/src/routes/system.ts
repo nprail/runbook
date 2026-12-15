@@ -28,6 +28,7 @@ export function systemRoutes(app: Api, ctx: AppContext) {
         minApiVersion: 1,
         setupRequired:
           !settings || (await ctx.c.users.countDocuments({})) === 0,
+        brandColor: settings?.brandColor ?? DEFAULT_SETTINGS.brandColor,
       }
     },
   )

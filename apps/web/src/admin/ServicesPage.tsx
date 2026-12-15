@@ -25,6 +25,7 @@ import {
   type Tone,
 } from '../components/ui'
 import { qk, useSettings } from '../lib/queries'
+import { RecapCard } from './DashboardPage'
 
 const STATUS_TONE: Record<Service['status'], Tone> = {
   live: 'ok',
@@ -46,6 +47,7 @@ const serviceSchema = z
   })
 
 export function ServicesPage() {
+  const [recapFor, setRecapFor] = useState<Service | null>(null)
   const qc = useQueryClient()
   const toast = useToast()
   const settings = useSettings()
@@ -196,6 +198,11 @@ export function ServicesPage() {
                   </Button>
                 )}
                 {s.status === 'closed' && (
+                  <Button size="sm" onClick={() => setRecapFor(s)}>
+                    Recap
+                  </Button>
+                )}
+                {s.status === 'closed' && (
                   <Button
                     size="sm"
                     onClick={() => action.mutate({ id: s.id, kind: 'reopen' })}
@@ -250,6 +257,9 @@ export function ServicesPage() {
           defaultDays={settings.data?.createAheadDays ?? 14}
           defaultLength={settings.data?.defaultServiceLengthMin ?? 75}
         />
+      )}
+      {recapFor && (
+        <RecapDialog service={recapFor} onClose={() => setRecapFor(null)} />
       )}
     </>
   )
@@ -525,6 +535,84 @@ function RuleDialog({
         </div>
         <ErrorBox error={save.error} />
       </form>
+    </Modal>
+  )
+}
+
+/** Recap for one past service, with per-role runs that can be reopened one at a time. */
+function RecapDialog({
+  service,
+  onClose,
+}: {
+  service: Service
+  onClose: () => void
+}) {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const settings = useSettings()
+  const recap = useQuery({
+    queryKey: qk.recap(service.id),
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/dashboard/review', {
+          params: { query: { serviceId: service.id } },
+        }),
+      ),
+  })
+  const reopen = useMutation({
+    mutationFn: (runId: string) =>
+      unwrap(
+        api.POST('/api/v1/runs/{id}/reopen', {
+          params: { path: { id: runId } },
+        }),
+      ),
+    onSuccess: () => {
+      toast(`Run reopened for ${settings.data?.reopenWindowHours ?? 6} hours`)
+      void qc.invalidateQueries({ queryKey: ['recap'] })
+      void qc.invalidateQueries({ queryKey: qk.services })
+      void qc.invalidateQueries({ queryKey: qk.dashboard })
+    },
+    onError: (e) => toast((e as Error).message, 'bad'),
+  })
+  const runs = recap.data?.runs.filter((r) => r.serviceId === service.id) ?? []
+  return (
+    <Modal open wide onClose={onClose} title={`${service.name} recap`}>
+      {recap.isLoading ? (
+        <Loading />
+      ) : (
+        <>
+          <RecapCard recap={recap.data} />
+          <section className="flex flex-col gap-2" aria-label="Runs">
+            <h3 className="text-sm font-semibold text-soft">Runs</h3>
+            {runs.length === 0 && (
+              <div className="text-sm text-muted">
+                No runs for this service.
+              </div>
+            )}
+            {runs.map((r) => (
+              <div
+                key={r.runId}
+                className="flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2.5"
+              >
+                <span className="flex-1 font-semibold">{r.roleName}</span>
+                <span className="text-sm text-soft">{r.pct}%</span>
+                <Chip tone={r.closed ? 'idle' : 'ok'}>
+                  {r.closed ? 'Closed' : 'Open'}
+                </Chip>
+                {r.closed && (
+                  <Button
+                    size="sm"
+                    busy={reopen.isPending && reopen.variables === r.runId}
+                    onClick={() => reopen.mutate(r.runId)}
+                  >
+                    Reopen run
+                  </Button>
+                )}
+              </div>
+            ))}
+          </section>
+        </>
+      )}
     </Modal>
   )
 }

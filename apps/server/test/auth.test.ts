@@ -29,6 +29,7 @@ describe('setup and auth', () => {
     expect(info).toMatchObject({
       setupRequired: false,
       name: 'Riverside Church',
+      brandColor: expect.stringMatching(/^#[0-9a-f]{6}$/i),
     })
     const again = await anon.post('/api/v1/setup', {
       churchName: 'X',

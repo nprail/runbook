@@ -233,15 +233,18 @@ function PairedStation({
     })
   }
 
-  // Idle reset: a multi-role station returns to its role picker after inactivity.
+  // Idle reset (spec 4.1): after N idle minutes a multi-role station returns
+  // to its role picker; a single-role station goes back to its checklist home
+  // (the phase with work left, nothing selected, dialogs closed).
   const idleMin = station.data?.idleResetMin ?? 10
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [homeKey, setHomeKey] = useState(0)
   const multi = (roles?.length ?? 0) > 1
   const poke = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)
-    if (!multi) return
     timer.current = setTimeout(() => {
-      setPicking(true)
+      if (multi) setPicking(true)
+      else setHomeKey((k) => k + 1)
       void qc.invalidateQueries({ queryKey: ['runner'] })
     }, idleMin * 60_000)
   }, [idleMin, multi, qc])
@@ -317,6 +320,7 @@ function PairedStation({
   return (
     <div className="min-h-dvh bg-bg">
       <RunnerView
+        key={homeKey}
         cred={cred}
         roleId={roleId}
         layout="station"

@@ -35,6 +35,7 @@ export interface paths {
                             apiVersion: number;
                             minApiVersion: number;
                             setupRequired: boolean;
+                            brandColor: string;
                         };
                     };
                 };
@@ -1705,6 +1706,20 @@ export interface paths {
                                 };
                                 skipped: number;
                                 reports: number;
+                            }[];
+                            runs: {
+                                runId: string;
+                                serviceId: string;
+                                serviceName: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                serviceStartLocal: string;
+                                roleId: string;
+                                roleName: string;
+                                pct: number;
+                                closed: boolean;
                             }[];
                         };
                     };

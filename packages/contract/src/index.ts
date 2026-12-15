@@ -64,6 +64,8 @@ export const ServerInfo = z.object({
   apiVersion: z.number(),
   minApiVersion: z.number(),
   setupRequired: z.boolean(),
+  /** Accent color from Settings (branding), so every surface can use it. */
+  brandColor: z.string(),
 })
 
 export const SetupBody = z.object({
@@ -597,6 +599,17 @@ export const RecapRole = z.object({
   skipped: z.number(),
   reports: z.number(),
 })
+/** One role's run in a recapped service, so an admin can reopen just that run. */
+export const RecapRun = z.object({
+  runId: Id,
+  serviceId: Id,
+  serviceName: z.string(),
+  serviceStartLocal: LocalDateTime,
+  roleId: Id,
+  roleName: z.string(),
+  pct: z.number(),
+  closed: z.boolean(),
+})
 export const Recap = z.object({
   service: Service.nullable(),
   sameDayServices: z.number(),
@@ -615,6 +628,7 @@ export const Recap = z.object({
   reportsRaised: z.number(),
   reportsResolved: z.number(),
   roles: z.array(RecapRole),
+  runs: z.array(RecapRun),
 })
 export type Recap = z.infer<typeof Recap>
 

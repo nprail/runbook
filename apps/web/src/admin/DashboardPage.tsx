@@ -299,6 +299,21 @@ function Stat({
   )
 }
 
+/** "Setup 28 min before start · Service — · Shutdown 5 min after end" */
+export function phaseTimes(m: Recap['roles'][number]['phaseFinishedMinutes']) {
+  const one = (label: string, v: number | null, anchor: string) =>
+    v === null
+      ? `${label} not finished`
+      : v === 0
+        ? `${label} at ${anchor}`
+        : `${label} ${Math.abs(v)} min ${v > 0 ? 'before' : 'after'} ${anchor}`
+  return [
+    one('Setup', m.setup, 'start'),
+    one('Service', m.service, 'start'),
+    one('Shutdown', m.shutdown, 'end'),
+  ].join(' · ')
+}
+
 export function RecapCard({ recap }: { recap: Recap | undefined }) {
   if (!recap) return null
   const s = recap.service
@@ -348,12 +363,17 @@ export function RecapCard({ recap }: { recap: Recap | undefined }) {
               <summary className="cursor-pointer text-muted">By role</summary>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {recap.roles.map((r) => (
-                  <li key={r.roleId} className="flex justify-between">
-                    <span className="text-soft">{r.name}</span>
-                    <span>
-                      {r.pct}% · {r.skipped} skipped
-                      {r.reports ? ` · ${r.reports} reports` : ''}
-                    </span>
+                  <li key={r.roleId} className="flex flex-col gap-0.5">
+                    <div className="flex justify-between">
+                      <span className="text-soft">{r.name}</span>
+                      <span>
+                        {r.pct}% · {r.skipped} skipped
+                        {r.reports ? ` · ${r.reports} reports` : ''}
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted">
+                      {phaseTimes(r.phaseFinishedMinutes)}
+                    </div>
                   </li>
                 ))}
               </ul>

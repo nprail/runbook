@@ -17,6 +17,16 @@ test('services list and schedule rules', async ({ page }) => {
   await page.goto('/admin/services')
   await expect(page.getByText('Sunday 9:00 AM').first()).toBeVisible()
   await shot(page, '02-services')
+  // A closed service opens its Recap, listing each role's run for reopening.
+  await page.getByRole('tab', { name: 'Closed' }).click()
+  await page.getByRole('button', { name: 'Recap' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Average completion')).toBeVisible()
+  await expect(
+    dialog.getByRole('button', { name: 'Reopen run' }).first(),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
 })
 
 test('checklist editor: add an item to the draft and discard it', async ({

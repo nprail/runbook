@@ -158,6 +158,13 @@ describe('dashboard', () => {
     })
     // 2 of 3 items on the 9:00 run, 0 of 3 at 11:00.
     expect(recap.averagePct).toBe(33)
+    // Each role's run is listed so a single run can be reopened from the Recap.
+    expect(recap.runs).toHaveLength(2)
+    expect(recap.runs[0]).toMatchObject({
+      serviceStartLocal: '2026-12-13T09:00',
+      pct: 67,
+    })
+    expect(recap.roles[0].phaseFinishedMinutes.setup).toBe(28)
   })
 
   it('shows no service when nothing is scheduled', async () => {

@@ -48,6 +48,27 @@ test.describe('phone role page', () => {
     await shot(page, '11-phone-report', false)
     await sheet.getByRole('button', { name: 'Send report' }).click()
     await expect(page.getByText(/Report sent/)).toBeVisible()
+
+    // Per-item note, saved on the run and kept across reloads.
+    await page.getByRole('button', { name: 'Add a note' }).click()
+    await page
+      .getByPlaceholder('Anything the next person should know')
+      .fill('Used the backup playlist this week.')
+    await page.getByRole('button', { name: 'Save note' }).click()
+    await expect(page.getByText('Note saved')).toBeVisible()
+    await page.reload()
+    await page.getByRole('tab', { name: /Setup/ }).click()
+    await page.getByRole('button', { name: /Open today/ }).click()
+    await expect(
+      page.getByText('Used the backup playlist this week.'),
+    ).toBeVisible()
+
+    // Training tab lists the role's training.
+    await page.getByRole('tab', { name: /Training/ }).click()
+    await expect(
+      page.getByRole('button', { name: /Loading a playlist in ProPresenter/ }),
+    ).toBeVisible()
+    await shot(page, '15-phone-training', false)
   })
 
   test('a bad link explains itself', async ({ page }) => {

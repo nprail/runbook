@@ -445,6 +445,11 @@ function TrainingDialog({
   )
 }
 
+/** A direct link to a video file that the browser can play inline. */
+export function isDirectVideo(url: string): boolean {
+  return /\.(mp4|m4v|webm|mov|ogv)(\?.*)?$/i.test(url)
+}
+
 /** YouTube/Vimeo links become privacy-friendly embeds; anything else opens as a link. */
 export function embedUrl(url: string): string | null {
   try {
@@ -514,7 +519,15 @@ export function TrainingViewer({
           />
         </div>
       )}
-      {training.url && !embed && (
+      {training.url && !embed && isDirectVideo(training.url) && (
+        <video
+          src={training.url}
+          controls
+          playsInline
+          className="w-full rounded-[12px] bg-black"
+        />
+      )}
+      {training.url && !embed && !isDirectVideo(training.url) && (
         <a
           href={training.url}
           target="_blank"

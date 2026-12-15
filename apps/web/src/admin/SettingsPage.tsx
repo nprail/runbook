@@ -146,6 +146,7 @@ export function SettingsPage() {
       unwrap(api.PATCH('/api/v1/settings', { body })),
     onSuccess: (s) => {
       qc.setQueryData(qk.settings, s)
+      void qc.invalidateQueries({ queryKey: qk.serverInfo })
       toast('Settings saved')
     },
   })

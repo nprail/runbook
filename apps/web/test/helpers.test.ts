@@ -3,7 +3,14 @@ import { parsePastedList } from '../src/admin/RolesPage'
 import { embedUrl } from '../src/admin/TrainingPage'
 import { formatCode } from '../src/admin/KiosksPage'
 import { generateTempPassword } from '../src/admin/UsersPage'
-import { dueLabel, pickPhase, serviceLine } from '../src/runner/RunnerView'
+import {
+  dueLabel,
+  phaseComplete,
+  pickPhase,
+  serviceLine,
+} from '../src/runner/RunnerView'
+import { phaseTimes } from '../src/admin/DashboardPage'
+import { isDirectVideo } from '../src/admin/TrainingPage'
 import { normalizeCode } from '../src/runner/pages'
 import type { RunnerCurrent } from '../src/api/types'
 
@@ -129,5 +136,39 @@ describe('runner helpers', () => {
     expect(serviceLine({ ...s, name: 'Christmas Eve' })).toBe(
       'Christmas Eve · Sun, Dec 13 9:00 AM · starts in 38 min',
     )
+  })
+})
+
+describe('phaseComplete', () => {
+  const data = {
+    items: [
+      { itemId: 'a', phase: 'setup' },
+      { itemId: 'b', phase: 'setup' },
+      { itemId: 'c', phase: 'service' },
+    ],
+    run: { items: { a: { done: true }, b: { done: true } } },
+  } as unknown as RunnerCurrent
+  it('is true only when every item in the phase is checked', () => {
+    expect(phaseComplete(data, 'setup')).toBe(true)
+    expect(phaseComplete(data, 'service')).toBe(false)
+  })
+  it('is false for an empty phase', () => {
+    expect(phaseComplete(data, 'shutdown')).toBe(false)
+  })
+})
+
+describe('phaseTimes', () => {
+  it('describes when each phase finished against its anchor', () => {
+    expect(phaseTimes({ setup: 28, service: -5, shutdown: null })).toBe(
+      'Setup 28 min before start · Service 5 min after start · Shutdown not finished',
+    )
+  })
+})
+
+describe('isDirectVideo', () => {
+  it('recognises video files but not pages', () => {
+    expect(isDirectVideo('https://cdn.example.org/intro.mp4')).toBe(true)
+    expect(isDirectVideo('https://cdn.example.org/a.webm?t=1')).toBe(true)
+    expect(isDirectVideo('https://example.org/guide')).toBe(false)
   })
 })

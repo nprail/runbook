@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { api, ApiError, setCsrfToken, unwrap } from '../api/client'
 import type { User } from '../api/types'
 
@@ -67,4 +68,28 @@ export function useRoles() {
     queryKey: qk.roles,
     queryFn: () => unwrap(api.GET('/api/v1/roles')),
   })
+}
+
+/** Applies the church's brand color (Settings → branding) to the accent tokens on every page. */
+export function useBranding() {
+  const info = useServerInfo()
+  const color = info.data?.brandColor
+  const name = info.data?.name
+  useEffect(() => {
+    const root = document.documentElement.style
+    if (color && /^#[0-9a-f]{6}$/i.test(color)) {
+      root.setProperty('--color-accent', color)
+      root.setProperty(
+        '--color-accent-2',
+        `color-mix(in oklab, ${color} 80%, white)`,
+      )
+    } else {
+      root.removeProperty('--color-accent')
+      root.removeProperty('--color-accent-2')
+    }
+  }, [color])
+  useEffect(() => {
+    if (name)
+      document.title = name === 'Runbook' ? 'Runbook' : `${name} · Runbook`
+  }, [name])
 }
