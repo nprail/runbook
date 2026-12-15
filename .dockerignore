@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.git
+.github
+docs
+**/test-results
+**/playwright-report
+apps/web/e2e/.auth
+apps/web/e2e/.seed.json
+apps/web/e2e/screenshots
+.data
+*.log
+.env
