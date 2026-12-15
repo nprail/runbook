@@ -4,3324 +4,3317 @@
  */
 
 export interface paths {
-  '/api/v1/server-info': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Public server identity and API compatibility */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              name: string
-              /** @enum {string} */
-              product: 'runbook'
-              version: string
-              apiVersion: number
-              minApiVersion: number
-              setupRequired: boolean
-              brandColor: string
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/setup': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** First-run setup wizard: first admin and church identity */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            churchName: string
-            timezone: string
-            /** Format: uri */
-            publicUrl: string
-            admin: {
-              name: string
-              /** Format: email */
-              email: string
-              password: string
-            }
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              user: {
-                id: string
-                name: string
-                email: string
-                mustChangePassword: boolean
-                disabled: boolean
-                /** Format: date-time */
-                createdAt: string
-              }
-              csrfToken: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/auth/login': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Admin sign-in (cookie session) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** Format: email */
-            email: string
-            password: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              user: {
-                id: string
-                name: string
-                email: string
-                mustChangePassword: boolean
-                disabled: boolean
-                /** Format: date-time */
-                createdAt: string
-              }
-              csrfToken: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/auth/logout': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Sign out */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/me': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Current admin and CSRF token */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              user: {
-                id: string
-                name: string
-                email: string
-                mustChangePassword: boolean
-                disabled: boolean
-                /** Format: date-time */
-                createdAt: string
-              }
-              csrfToken: string
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/me/password': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Change own password (required after a temporary password) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            currentPassword: string
-            newPassword: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              user: {
-                id: string
-                name: string
-                email: string
-                mustChangePassword: boolean
-                disabled: boolean
-                /** Format: date-time */
-                createdAt: string
-              }
-              csrfToken: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/users': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List admins */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              email: string
-              mustChangePassword: boolean
-              disabled: boolean
-              /** Format: date-time */
-              createdAt: string
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Add an admin with a temporary password */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name: string
-            /** Format: email */
-            email: string
-            tempPassword: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              email: string
-              mustChangePassword: boolean
-              disabled: boolean
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/users/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete an admin */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Rename, disable/enable, or reset password */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name?: string
-            disabled?: boolean
-            tempPassword?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              email: string
-              mustChangePassword: boolean
-              disabled: boolean
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/settings': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** All UI-managed settings */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              churchName: string
-              timezone: string
-              /** Format: uri */
-              publicUrl: string
-              brandColor: string
-              defaultServiceLengthMin: number
-              createAheadDays: number
-              autoCloseAfterMin: number
-              reopenWindowHours: number
-              runnerWindowBeforeHours: number
-              runnerWindowAfterHours: number
-              kioskIdleResetMin: number
-              pairingCodeExpiryMin: number
-              noActivityWarningMin: number
-              sessionLengthDays: number
-              maxPhotoMb: number
-              maxFileMb: number
-              linkUploadQuotaMb: number
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    /** Update settings */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            churchName?: string
-            timezone?: string
-            /** Format: uri */
-            publicUrl?: string
-            brandColor?: string
-            defaultServiceLengthMin?: number
-            createAheadDays?: number
-            autoCloseAfterMin?: number
-            reopenWindowHours?: number
-            runnerWindowBeforeHours?: number
-            runnerWindowAfterHours?: number
-            kioskIdleResetMin?: number
-            pairingCodeExpiryMin?: number
-            noActivityWarningMin?: number
-            sessionLengthDays?: number
-            maxPhotoMb?: number
-            maxFileMb?: number
-            linkUploadQuotaMb?: number
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              churchName: string
-              timezone: string
-              /** Format: uri */
-              publicUrl: string
-              brandColor: string
-              defaultServiceLengthMin: number
-              createAheadDays: number
-              autoCloseAfterMin: number
-              reopenWindowHours: number
-              runnerWindowBeforeHours: number
-              runnerWindowAfterHours: number
-              kioskIdleResetMin: number
-              pairingCodeExpiryMin: number
-              noActivityWarningMin: number
-              sessionLengthDays: number
-              maxPhotoMb: number
-              maxFileMb: number
-              linkUploadQuotaMb: number
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/roles': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List roles */
-    get: {
-      parameters: {
-        query?: {
-          includeArchived?: boolean
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              slug: string
-              color: string
-              icon: string
-              order: number
-              archived: boolean
-              activeTemplateVersion: number | null
-              itemCount: number
-              hasDraft: boolean
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Create a role */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name: string
-            color?: string
-            icon?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              slug: string
-              color: string
-              icon: string
-              order: number
-              archived: boolean
-              activeTemplateVersion: number | null
-              itemCount: number
-              hasDraft: boolean
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/roles/order': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Reorder roles */
-    put: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            ids: string[]
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/roles/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete a role with no history (archive it otherwise) */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Update a role */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name?: string
-            color?: string
-            icon?: string
-            order?: number
-            archived?: boolean
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              slug: string
-              color: string
-              icon: string
-              order: number
-              archived: boolean
-              activeTemplateVersion: number | null
-              itemCount: number
-              hasDraft: boolean
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/roles/{id}/template': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Live and draft checklist template */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              roleId: string
-              live: {
-                roleId: string
-                version: number
-                publishedAt: string | null
-                items: {
-                  itemId: string
-                  /** @enum {string} */
-                  phase: 'setup' | 'service' | 'shutdown'
-                  order: number
-                  title: string
-                  details: string | null
-                  required: boolean
-                  dueOffsetMin: number | null
-                }[]
-              } | null
-              draft: {
-                roleId: string
-                version: number
-                publishedAt: string | null
-                items: {
-                  itemId: string
-                  /** @enum {string} */
-                  phase: 'setup' | 'service' | 'shutdown'
-                  order: number
-                  title: string
-                  details: string | null
-                  required: boolean
-                  dueOffsetMin: number | null
-                }[]
-              } | null
-            }
-          }
-        }
-      }
-    }
-    /** Save the draft template (creates one if needed) */
-    put: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            items: {
-              itemId?: string
-              /** @enum {string} */
-              phase: 'setup' | 'service' | 'shutdown'
-              order?: number
-              title: string
-              details?: string | null
-              required: boolean
-              dueOffsetMin?: number | null
-            }[]
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              roleId: string
-              version: number
-              publishedAt: string | null
-              items: {
-                itemId: string
-                /** @enum {string} */
-                phase: 'setup' | 'service' | 'shutdown'
-                order: number
-                title: string
-                details: string | null
-                required: boolean
-                dueOffsetMin: number | null
-              }[]
-            }
-          }
-        }
-      }
-    }
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/roles/{id}/template/draft': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Discard the draft template */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/roles/{id}/template/publish': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Publish the draft as the new live version */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              roleId: string
-              version: number
-              publishedAt: string | null
-              items: {
-                itemId: string
-                /** @enum {string} */
-                phase: 'setup' | 'service' | 'shutdown'
-                order: number
-                title: string
-                details: string | null
-                required: boolean
-                dueOffsetMin: number | null
-              }[]
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/services': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** List services (floating local times) */
-    get: {
-      parameters: {
-        query?: {
-          scope?: 'upcoming' | 'past' | 'all'
-          limit?: number
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              nowLocal: string
-              services: {
-                id: string
-                name: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                startLocal: string
-                endLocal: string | null
-                scheduleRuleId: string | null
-                /** @enum {string} */
-                status: 'upcoming' | 'live' | 'closed'
-                reopenUntil: string | null
-                /** Format: date-time */
-                createdAt: string
-              }[]
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    /** Create a one-off service */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name: string
-            /**
-             * @description Floating local date-time, never converted to UTC
-             * @example 2026-12-14T09:00
-             */
-            startLocal: string
-            endLocal?: string | null
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              startLocal: string
-              endLocal: string | null
-              scheduleRuleId: string | null
-              /** @enum {string} */
-              status: 'upcoming' | 'live' | 'closed'
-              reopenUntil: string | null
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/services/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete a service that has no activity */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Edit a service */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name?: string
-            /**
-             * @description Floating local date-time, never converted to UTC
-             * @example 2026-12-14T09:00
-             */
-            startLocal?: string
-            endLocal?: string | null
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              startLocal: string
-              endLocal: string | null
-              scheduleRuleId: string | null
-              /** @enum {string} */
-              status: 'upcoming' | 'live' | 'closed'
-              reopenUntil: string | null
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/services/{id}/close': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Close a service now */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              startLocal: string
-              endLocal: string | null
-              scheduleRuleId: string | null
-              /** @enum {string} */
-              status: 'upcoming' | 'live' | 'closed'
-              reopenUntil: string | null
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/services/{id}/reopen': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Reopen a closed service for the reopen window */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              startLocal: string
-              endLocal: string | null
-              scheduleRuleId: string | null
-              /** @enum {string} */
-              status: 'upcoming' | 'live' | 'closed'
-              reopenUntil: string | null
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runs/{id}/reopen': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Reopen a single closed run */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              startLocal: string
-              endLocal: string | null
-              scheduleRuleId: string | null
-              /** @enum {string} */
-              status: 'upcoming' | 'live' | 'closed'
-              reopenUntil: string | null
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/schedule-rules': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Recurring service rules */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              weekday: number
-              /** @example 09:00 */
-              startTime: string
-              durationMin: number | null
-              daysAhead: number
-              active: boolean
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Add a weekly rule (e.g. every Sunday 09:00) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name: string
-            weekday: number
-            /** @example 09:00 */
-            startTime: string
-            durationMin?: number | null
-            daysAhead?: number
-            active?: boolean
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              weekday: number
-              /** @example 09:00 */
-              startTime: string
-              durationMin: number | null
-              daysAhead: number
-              active: boolean
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/schedule-rules/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete a rule; upcoming services it created with no activity are removed */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Edit a rule (future services only) */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name?: string
-            weekday?: number
-            /** @example 09:00 */
-            startTime?: string
-            durationMin?: number | null
-            daysAhead?: number
-            active?: boolean
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              weekday: number
-              /** @example 09:00 */
-              startTime: string
-              durationMin: number | null
-              daysAhead: number
-              active: boolean
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/dashboard/live': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Live progress of the current service */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              nowLocal: string
-              service: {
-                id: string
-                name: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                startLocal: string
-                endLocal: string | null
-                scheduleRuleId: string | null
-                /** @enum {string} */
-                status: 'upcoming' | 'live' | 'closed'
-                reopenUntil: string | null
-                /** Format: date-time */
-                createdAt: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                effectiveEndLocal: string
-                minutesUntilStart: number
-                minutesUntilEnd: number
-              } | null
-              stats: {
-                overallPct: number
-                roleCount: number
-                rolesDone: number
-                openReports: number
-                reportsToday: number
-                overdueRequired: number
-              }
-              roles: {
-                roleId: string
-                runId: string | null
-                name: string
-                color: string
-                pct: number
-                doneCount: number
-                total: number
-                currentPhase: ('setup' | 'service' | 'shutdown') | null
-                phaseLabel: string
-                /** @enum {string} */
-                status: 'not_started' | 'in_progress' | 'done' | 'attention'
-                lastActivityAt: string | null
-                note: string
-                overdueRequired: number
-                openReports: number
-              }[]
-              attention: {
-                /** @enum {string} */
-                kind: 'overdue' | 'no_activity' | 'report'
-                /** @enum {string} */
-                severity: 'high' | 'medium' | 'info'
-                title: string
-                detail: string
-                roleId: string | null
-                reportId: string | null
-              }[]
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/dashboard/review': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Recap of the previous service day (or a given service) */
-    get: {
-      parameters: {
-        query?: {
-          serviceId?: string
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              service: {
-                id: string
-                name: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                startLocal: string
-                endLocal: string | null
-                scheduleRuleId: string | null
-                /** @enum {string} */
-                status: 'upcoming' | 'live' | 'closed'
-                reopenUntil: string | null
-                /** Format: date-time */
-                createdAt: string
-              } | null
-              sameDayServices: number
-              averagePct: number
-              setupFinishedBeforeStartMin: number | null
-              mostSkipped: {
-                roleId: string
-                roleName: string
-                itemId: string
-                title: string
-                count: number
-              }[]
-              reportsRaised: number
-              reportsResolved: number
-              roles: {
-                roleId: string
-                name: string
-                pct: number
-                phaseFinishedMinutes: {
-                  setup: number | null
-                  service: number | null
-                  shutdown: number | null
-                }
-                skipped: number
-                reports: number
-              }[]
-              runs: {
-                runId: string
-                serviceId: string
-                serviceName: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                serviceStartLocal: string
-                roleId: string
-                roleName: string
-                pct: number
-                closed: boolean
-              }[]
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/events': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Admin SSE stream of every change (text/event-stream) */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/reports': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Report inbox */
-    get: {
-      parameters: {
-        query?: {
-          status?: 'open' | 'acknowledged' | 'resolved' | 'active' | 'all'
-          serviceId?: string
-          roleId?: string
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              reports: {
-                id: string
-                serviceId: string
-                serviceName: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                serviceStartLocal: string
-                runId: string
-                roleId: string
-                roleName: string
-                itemId: string
-                itemTitle: string
-                itemDetails: string | null
-                text: string | null
-                photoFileIds: string[]
-                /** @enum {string} */
-                status: 'open' | 'acknowledged' | 'resolved'
-                /** Format: date-time */
-                createdAt: string
-                resolvedAt: string | null
-                resolution: string | null
-                tipId: string | null
-              }[]
-              counts: {
-                active: number
-                resolved: number
-              }
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/reports/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    /** Acknowledge (or reopen) a report */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {string} */
-            status: 'open' | 'acknowledged'
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              serviceId: string
-              serviceName: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              serviceStartLocal: string
-              runId: string
-              roleId: string
-              roleName: string
-              itemId: string
-              itemTitle: string
-              itemDetails: string | null
-              text: string | null
-              photoFileIds: string[]
-              /** @enum {string} */
-              status: 'open' | 'acknowledged' | 'resolved'
-              /** Format: date-time */
-              createdAt: string
-              resolvedAt: string | null
-              resolution: string | null
-              tipId: string | null
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/reports/{id}/resolve': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Resolve a report, optionally saving it as a Tip on the item */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            resolution?: string
-            saveAsTip?: boolean
-            tipText?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              serviceId: string
-              serviceName: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              serviceStartLocal: string
-              runId: string
-              roleId: string
-              roleName: string
-              itemId: string
-              itemTitle: string
-              itemDetails: string | null
-              text: string | null
-              photoFileIds: string[]
-              /** @enum {string} */
-              status: 'open' | 'acknowledged' | 'resolved'
-              /** Format: date-time */
-              createdAt: string
-              resolvedAt: string | null
-              resolution: string | null
-              tipId: string | null
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/tips': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Tips by role and item */
-    get: {
-      parameters: {
-        query?: {
-          roleId?: string
-          itemId?: string
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              roleId: string
-              itemId: string
-              text: string
-              sourceReportId: string | null
-              /** Format: date-time */
-              createdAt: string
-              archived: boolean
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Add a tip to an item */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            roleId: string
-            itemId: string
-            text: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              roleId: string
-              itemId: string
-              text: string
-              sourceReportId: string | null
-              /** Format: date-time */
-              createdAt: string
-              archived: boolean
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/tips/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete a tip */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Edit or archive a tip */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            text?: string
-            archived?: boolean
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              roleId: string
-              itemId: string
-              text: string
-              sourceReportId: string | null
-              /** Format: date-time */
-              createdAt: string
-              archived: boolean
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/training': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Training library */
-    get: {
-      parameters: {
-        query?: {
-          roleId?: string
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              /** @enum {string} */
-              type: 'video' | 'file' | 'markdown'
-              title: string
-              url: string | null
-              fileId: string | null
-              fileName: string | null
-              body: string | null
-              attachments: {
-                roleId: string
-                itemId: string | null
-              }[]
-              /** Format: date-time */
-              createdAt: string
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Add training (video, file or markdown guide) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {string} */
-            type: 'video' | 'file' | 'markdown'
-            title: string
-            url?: string | null
-            fileId?: string | null
-            body?: string | null
-            attachments?: {
-              roleId: string
-              itemId: string | null
-            }[]
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              /** @enum {string} */
-              type: 'video' | 'file' | 'markdown'
-              title: string
-              url: string | null
-              fileId: string | null
-              fileName: string | null
-              body: string | null
-              attachments: {
-                roleId: string
-                itemId: string | null
-              }[]
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/training/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete training */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Edit training or what it is attached to */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            /** @enum {string} */
-            type?: 'video' | 'file' | 'markdown'
-            title?: string
-            url?: string | null
-            fileId?: string | null
-            body?: string | null
-            attachments?: {
-              roleId: string
-              itemId: string | null
-            }[]
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              /** @enum {string} */
-              type: 'video' | 'file' | 'markdown'
-              title: string
-              url: string | null
-              fileId: string | null
-              fileName: string | null
-              body: string | null
-              attachments: {
-                roleId: string
-                itemId: string | null
-              }[]
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/files': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Upload a training file (multipart field "file"). Images are re-encoded; PDFs and MP4 are accepted. */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              mime: string
-              size: number
-              /** @enum {string} */
-              kind: 'photo' | 'training'
-              /** Format: date-time */
-              createdAt: string
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/files/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Download a file (admin) */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/devices/pairing-codes': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Create a one-time pairing code for a station */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            roleIds: string[]
-            name?: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              code: string
-              /** Format: date-time */
-              expiresAt: string
-              name: string | null
-              roleIds: string[]
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/devices/pair': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Exchange a pairing code for a device token (public) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            code: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              token: string
-              device: {
-                id: string
-                name: string
-                roleIds: string[]
-                lastRoleId: string | null
-                /** Format: date-time */
-                pairedAt: string
-                lastSeenAt: string | null
-                revokedAt: string | null
-                online: boolean
-              }
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/devices': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Paired stations */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              roleIds: string[]
-              lastRoleId: string | null
-              /** Format: date-time */
-              pairedAt: string
-              lastSeenAt: string | null
-              revokedAt: string | null
-              online: boolean
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/devices/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Delete a station record */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    /** Rename a station or change its roles */
-    patch: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            name?: string
-            roleIds?: string[]
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              roleIds: string[]
-              lastRoleId: string | null
-              /** Format: date-time */
-              pairedAt: string
-              lastSeenAt: string | null
-              revokedAt: string | null
-              online: boolean
-            }
-          }
-        }
-      }
-    }
-    trace?: never
-  }
-  '/api/v1/devices/{id}/revoke': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Revoke a station */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              name: string
-              roleIds: string[]
-              lastRoleId: string | null
-              /** Format: date-time */
-              pairedAt: string
-              lastSeenAt: string | null
-              revokedAt: string | null
-              online: boolean
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/role-links': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Active role links */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              roleId: string
-              slug: string
-              url: string
-              /** Format: date-time */
-              createdAt: string
-              revokedAt: string | null
-              uploadBytesUsed: number
-            }[]
-          }
-        }
-      }
-    }
-    put?: never
-    /** Create (or rotate) the link for a role; any previous link stops working */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            roleId: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              roleId: string
-              slug: string
-              url: string
-              /** Format: date-time */
-              createdAt: string
-              revokedAt: string | null
-              uploadBytesUsed: number
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/role-links/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    post?: never
-    /** Revoke a role link */
-    delete: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/stations/me': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** The station's roles and last role (a role link returns its one role) */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {string} */
-              kind: 'device' | 'link' | 'admin'
-              name: string
-              churchName: string
-              roles: {
-                id: string
-                name: string
-                color: string
-                icon: string
-              }[]
-              lastRoleId: string | null
-              idleResetMin: number
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/stations/me/last-role': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Remember the last role used on this station */
-    put: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            roleId: string
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /** @enum {boolean} */
-              ok: true
-            }
-          }
-        }
-      }
-    }
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/current': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Current or next service run for a role, with template, tips, training and nowLocal */
-    get: {
-      parameters: {
-        query: {
-          roleId: string
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              nowLocal: string
-              role: {
-                id: string
-                name: string
-                color: string
-                icon: string
-              }
-              service: {
-                id: string
-                name: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                startLocal: string
-                endLocal: string | null
-                scheduleRuleId: string | null
-                /** @enum {string} */
-                status: 'upcoming' | 'live' | 'closed'
-                reopenUntil: string | null
-                /** Format: date-time */
-                createdAt: string
-                /**
-                 * @description Floating local date-time, never converted to UTC
-                 * @example 2026-12-14T09:00
-                 */
-                effectiveEndLocal: string
-                minutesUntilStart: number
-                minutesUntilEnd: number
-              } | null
-              run: {
-                id: string
-                serviceId: string
-                roleId: string
-                templateVersion: number
-                items: {
-                  [key: string]: {
-                    done: boolean
-                    doneAt: string | null
-                    note: string | null
-                    /** Format: date-time */
-                    updatedAt: string
-                  }
-                }
-                phaseStatus: {
-                  /** @enum {string} */
-                  setup: 'not_started' | 'in_progress' | 'done'
-                  /** @enum {string} */
-                  service: 'not_started' | 'in_progress' | 'done'
-                  /** @enum {string} */
-                  shutdown: 'not_started' | 'in_progress' | 'done'
-                }
-                progress: {
-                  done: number
-                  total: number
-                  pct: number
-                }
-                firstActivityAt: string | null
-                lastActivityAt: string | null
-                completedAt: string | null
-                closedAt: string | null
-                reopenedAt: string | null
-              } | null
-              items: {
-                itemId: string
-                /** @enum {string} */
-                phase: 'setup' | 'service' | 'shutdown'
-                order: number
-                title: string
-                details: string | null
-                required: boolean
-                dueOffsetMin: number | null
-                dueLocal: string | null
-                minutesUntilDue: number | null
-                /** @enum {string} */
-                dueState: 'none' | 'upcoming' | 'soon' | 'overdue' | 'done'
-                tips: {
-                  id: string
-                  roleId: string
-                  itemId: string
-                  text: string
-                  sourceReportId: string | null
-                  /** Format: date-time */
-                  createdAt: string
-                  archived: boolean
-                }[]
-                trainingIds: string[]
-              }[]
-              training: {
-                id: string
-                /** @enum {string} */
-                type: 'video' | 'file' | 'markdown'
-                title: string
-                url: string | null
-                fileId: string | null
-                fileName: string | null
-                body: string | null
-                attachments: {
-                  roleId: string
-                  itemId: string | null
-                }[]
-                /** Format: date-time */
-                createdAt: string
-              }[]
-              readOnly: boolean
-            }
-          }
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/runs/{runId}/items/{itemId}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    /** Check or uncheck an item (idempotent; last write wins; the server sets timestamps) */
-    put: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          runId: string
-          itemId: string
-        }
-        cookie?: never
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            done: boolean
-            note?: string | null
-          }
-        }
-      }
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              run: {
-                id: string
-                serviceId: string
-                roleId: string
-                templateVersion: number
-                items: {
-                  [key: string]: {
-                    done: boolean
-                    doneAt: string | null
-                    note: string | null
-                    /** Format: date-time */
-                    updatedAt: string
-                  }
-                }
-                phaseStatus: {
-                  /** @enum {string} */
-                  setup: 'not_started' | 'in_progress' | 'done'
-                  /** @enum {string} */
-                  service: 'not_started' | 'in_progress' | 'done'
-                  /** @enum {string} */
-                  shutdown: 'not_started' | 'in_progress' | 'done'
-                }
-                progress: {
-                  done: number
-                  total: number
-                  pct: number
-                }
-                firstActivityAt: string | null
-                lastActivityAt: string | null
-                completedAt: string | null
-                closedAt: string | null
-                reopenedAt: string | null
-              }
-            }
-          }
-        }
-      }
-    }
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/reports': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /** Report a problem on an item (multipart: runId, itemId, text, optional photo) */
-    post: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content: {
-            'application/json': {
-              id: string
-              serviceId: string
-              serviceName: string
-              /**
-               * @description Floating local date-time, never converted to UTC
-               * @example 2026-12-14T09:00
-               */
-              serviceStartLocal: string
-              runId: string
-              roleId: string
-              roleName: string
-              itemId: string
-              itemTitle: string
-              itemDetails: string | null
-              text: string | null
-              photoFileIds: string[]
-              /** @enum {string} */
-              status: 'open' | 'acknowledged' | 'resolved'
-              /** Format: date-time */
-              createdAt: string
-              resolvedAt: string | null
-              resolution: string | null
-              tipId: string | null
-            }
-          }
-        }
-      }
-    }
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/files/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Download a training file attached to one of your roles */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path: {
-          id: string
-        }
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/runner/events': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** SSE stream of changes for this credential's roles (text/event-stream) */
-    get: {
-      parameters: {
-        query?: never
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/api/v1/export': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** Export data as JSON (everything) or CSV (one dataset) */
-    get: {
-      parameters: {
-        query?: {
-          format?: 'json' | 'csv'
-          dataset?:
-            | 'all'
-            | 'services'
-            | 'runs'
-            | 'reports'
-            | 'roles'
-            | 'tips'
-            | 'training'
-        }
-        header?: never
-        path?: never
-        cookie?: never
-      }
-      requestBody?: never
-      responses: {
-        /** @description Default Response */
-        200: {
-          headers: {
-            [name: string]: unknown
-          }
-          content?: never
-        }
-      }
-    }
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
+    "/api/v1/server-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public server identity and API compatibility */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            name: string;
+                            /** @enum {string} */
+                            product: "runbook";
+                            version: string;
+                            apiVersion: number;
+                            minApiVersion: number;
+                            setupRequired: boolean;
+                            brandColor: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** First-run setup wizard: first admin and church identity */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        churchName: string;
+                        timezone: string;
+                        /** Format: uri */
+                        publicUrl: string;
+                        admin: {
+                            name: string;
+                            /** Format: email */
+                            email: string;
+                            password: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                id: string;
+                                name: string;
+                                email: string;
+                                mustChangePassword: boolean;
+                                disabled: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            csrfToken: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin sign-in (cookie session) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        email: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                id: string;
+                                name: string;
+                                email: string;
+                                mustChangePassword: boolean;
+                                disabled: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            csrfToken: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current admin and CSRF token */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                id: string;
+                                name: string;
+                                email: string;
+                                mustChangePassword: boolean;
+                                disabled: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            csrfToken: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change own password (required after a temporary password) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword: string;
+                        newPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            user: {
+                                id: string;
+                                name: string;
+                                email: string;
+                                mustChangePassword: boolean;
+                                disabled: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            csrfToken: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List admins */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            email: string;
+                            mustChangePassword: boolean;
+                            disabled: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add an admin with a temporary password */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** Format: email */
+                        email: string;
+                        tempPassword: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            email: string;
+                            mustChangePassword: boolean;
+                            disabled: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an admin */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename, disable/enable, or reset password */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        disabled?: boolean;
+                        tempPassword?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            email: string;
+                            mustChangePassword: boolean;
+                            disabled: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All UI-managed settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            churchName: string;
+                            timezone: string;
+                            /** Format: uri */
+                            publicUrl: string;
+                            brandColor: string;
+                            defaultServiceLengthMin: number;
+                            createAheadDays: number;
+                            autoCloseAfterMin: number;
+                            reopenWindowHours: number;
+                            runnerWindowBeforeHours: number;
+                            runnerWindowAfterHours: number;
+                            kioskIdleResetMin: number;
+                            pairingCodeExpiryMin: number;
+                            noActivityWarningMin: number;
+                            sessionLengthDays: number;
+                            maxPhotoMb: number;
+                            maxFileMb: number;
+                            linkUploadQuotaMb: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update settings */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        churchName?: string;
+                        timezone?: string;
+                        /** Format: uri */
+                        publicUrl?: string;
+                        brandColor?: string;
+                        defaultServiceLengthMin?: number;
+                        createAheadDays?: number;
+                        autoCloseAfterMin?: number;
+                        reopenWindowHours?: number;
+                        runnerWindowBeforeHours?: number;
+                        runnerWindowAfterHours?: number;
+                        kioskIdleResetMin?: number;
+                        pairingCodeExpiryMin?: number;
+                        noActivityWarningMin?: number;
+                        sessionLengthDays?: number;
+                        maxPhotoMb?: number;
+                        maxFileMb?: number;
+                        linkUploadQuotaMb?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            churchName: string;
+                            timezone: string;
+                            /** Format: uri */
+                            publicUrl: string;
+                            brandColor: string;
+                            defaultServiceLengthMin: number;
+                            createAheadDays: number;
+                            autoCloseAfterMin: number;
+                            reopenWindowHours: number;
+                            runnerWindowBeforeHours: number;
+                            runnerWindowAfterHours: number;
+                            kioskIdleResetMin: number;
+                            pairingCodeExpiryMin: number;
+                            noActivityWarningMin: number;
+                            sessionLengthDays: number;
+                            maxPhotoMb: number;
+                            maxFileMb: number;
+                            linkUploadQuotaMb: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List roles */
+        get: {
+            parameters: {
+                query?: {
+                    includeArchived?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            color: string;
+                            icon: string;
+                            order: number;
+                            archived: boolean;
+                            activeTemplateVersion: number | null;
+                            itemCount: number;
+                            hasDraft: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a role */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        color?: string;
+                        icon?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            color: string;
+                            icon: string;
+                            order: number;
+                            archived: boolean;
+                            activeTemplateVersion: number | null;
+                            itemCount: number;
+                            hasDraft: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder roles */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a role with no history (archive it otherwise) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update a role */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        color?: string;
+                        icon?: string;
+                        order?: number;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            color: string;
+                            icon: string;
+                            order: number;
+                            archived: boolean;
+                            activeTemplateVersion: number | null;
+                            itemCount: number;
+                            hasDraft: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/roles/{id}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live and draft checklist template */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            roleId: string;
+                            live: {
+                                roleId: string;
+                                version: number;
+                                publishedAt: string | null;
+                                items: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                }[];
+                            } | null;
+                            draft: {
+                                roleId: string;
+                                version: number;
+                                publishedAt: string | null;
+                                items: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                }[];
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        /** Save the draft template (creates one if needed) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        items: {
+                            itemId?: string;
+                            /** @enum {string} */
+                            phase: "setup" | "service" | "shutdown";
+                            order?: number;
+                            title: string;
+                            details?: string | null;
+                            required: boolean;
+                            dueOffsetMin?: number | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            roleId: string;
+                            version: number;
+                            publishedAt: string | null;
+                            items: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{id}/template/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Discard the draft template */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{id}/template/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the draft as the new live version */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            roleId: string;
+                            version: number;
+                            publishedAt: string | null;
+                            items: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List services (floating local times) */
+        get: {
+            parameters: {
+                query?: {
+                    scope?: "upcoming" | "past" | "all";
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            nowLocal: string;
+                            services: {
+                                id: string;
+                                name: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                startLocal: string;
+                                endLocal: string | null;
+                                scheduleRuleId: string | null;
+                                /** @enum {string} */
+                                status: "upcoming" | "live" | "closed";
+                                reopenUntil: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a one-off service */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /**
+                         * @description Floating local date-time, never converted to UTC
+                         * @example 2026-12-14T09:00
+                         */
+                        startLocal: string;
+                        endLocal?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a service that has no activity */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a service */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /**
+                         * @description Floating local date-time, never converted to UTC
+                         * @example 2026-12-14T09:00
+                         */
+                        startLocal?: string;
+                        endLocal?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/services/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a service now */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/services/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a closed service for the reopen window */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a single closed run */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recurring service rules */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            weekday: number;
+                            /** @example 09:00 */
+                            startTime: string;
+                            durationMin: number | null;
+                            daysAhead: number;
+                            active: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a weekly rule (e.g. every Sunday 09:00) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        weekday: number;
+                        /** @example 09:00 */
+                        startTime: string;
+                        durationMin?: number | null;
+                        daysAhead?: number;
+                        active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            weekday: number;
+                            /** @example 09:00 */
+                            startTime: string;
+                            durationMin: number | null;
+                            daysAhead: number;
+                            active: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a rule; upcoming services it created with no activity are removed */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a rule (future services only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        weekday?: number;
+                        /** @example 09:00 */
+                        startTime?: string;
+                        durationMin?: number | null;
+                        daysAhead?: number;
+                        active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            weekday: number;
+                            /** @example 09:00 */
+                            startTime: string;
+                            durationMin: number | null;
+                            daysAhead: number;
+                            active: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/dashboard/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live progress of the current service */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            nowLocal: string;
+                            service: {
+                                id: string;
+                                name: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                startLocal: string;
+                                endLocal: string | null;
+                                scheduleRuleId: string | null;
+                                /** @enum {string} */
+                                status: "upcoming" | "live" | "closed";
+                                reopenUntil: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                effectiveEndLocal: string;
+                                minutesUntilStart: number;
+                                minutesUntilEnd: number;
+                            } | null;
+                            stats: {
+                                overallPct: number;
+                                roleCount: number;
+                                rolesDone: number;
+                                openReports: number;
+                                reportsToday: number;
+                                overdueRequired: number;
+                            };
+                            roles: {
+                                roleId: string;
+                                runId: string | null;
+                                name: string;
+                                color: string;
+                                pct: number;
+                                doneCount: number;
+                                total: number;
+                                currentPhase: ("setup" | "service" | "shutdown") | null;
+                                phaseLabel: string;
+                                /** @enum {string} */
+                                status: "not_started" | "in_progress" | "done" | "attention";
+                                lastActivityAt: string | null;
+                                note: string;
+                                overdueRequired: number;
+                                openReports: number;
+                            }[];
+                            attention: {
+                                /** @enum {string} */
+                                kind: "overdue" | "no_activity" | "report";
+                                /** @enum {string} */
+                                severity: "high" | "medium" | "info";
+                                title: string;
+                                detail: string;
+                                roleId: string | null;
+                                reportId: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recap of the previous service day (or a given service) */
+        get: {
+            parameters: {
+                query?: {
+                    serviceId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            service: {
+                                id: string;
+                                name: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                startLocal: string;
+                                endLocal: string | null;
+                                scheduleRuleId: string | null;
+                                /** @enum {string} */
+                                status: "upcoming" | "live" | "closed";
+                                reopenUntil: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            } | null;
+                            sameDayServices: number;
+                            averagePct: number;
+                            setupFinishedBeforeStartMin: number | null;
+                            mostSkipped: {
+                                roleId: string;
+                                roleName: string;
+                                itemId: string;
+                                title: string;
+                                count: number;
+                            }[];
+                            reportsRaised: number;
+                            reportsResolved: number;
+                            roles: {
+                                roleId: string;
+                                name: string;
+                                pct: number;
+                                phaseFinishedMinutes: {
+                                    setup: number | null;
+                                    service: number | null;
+                                    shutdown: number | null;
+                                };
+                                skipped: number;
+                                reports: number;
+                            }[];
+                            runs: {
+                                runId: string;
+                                serviceId: string;
+                                serviceName: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                serviceStartLocal: string;
+                                roleId: string;
+                                roleName: string;
+                                pct: number;
+                                closed: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin SSE stream of every change (text/event-stream) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report inbox */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "open" | "acknowledged" | "resolved" | "active" | "all";
+                    serviceId?: string;
+                    roleId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            reports: {
+                                id: string;
+                                serviceId: string;
+                                serviceName: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                serviceStartLocal: string;
+                                runId: string;
+                                roleId: string;
+                                roleName: string;
+                                itemId: string;
+                                itemTitle: string;
+                                itemDetails: string | null;
+                                text: string | null;
+                                photoFileIds: string[];
+                                /** @enum {string} */
+                                status: "open" | "acknowledged" | "resolved";
+                                /** Format: date-time */
+                                createdAt: string;
+                                resolvedAt: string | null;
+                                resolution: string | null;
+                                tipId: string | null;
+                            }[];
+                            counts: {
+                                active: number;
+                                resolved: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Acknowledge (or reopen) a report */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "acknowledged";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            serviceName: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            serviceStartLocal: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string;
+                            itemTitle: string;
+                            itemDetails: string | null;
+                            text: string | null;
+                            photoFileIds: string[];
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            resolvedAt: string | null;
+                            resolution: string | null;
+                            tipId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve a report, optionally saving it as a Tip on the item */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        resolution?: string;
+                        saveAsTip?: boolean;
+                        tipText?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            serviceName: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            serviceStartLocal: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string;
+                            itemTitle: string;
+                            itemDetails: string | null;
+                            text: string | null;
+                            photoFileIds: string[];
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            resolvedAt: string | null;
+                            resolution: string | null;
+                            tipId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tips by role and item */
+        get: {
+            parameters: {
+                query?: {
+                    roleId?: string;
+                    itemId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            roleId: string;
+                            itemId: string;
+                            text: string;
+                            sourceReportId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            archived: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a tip to an item */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        roleId: string;
+                        itemId: string;
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            roleId: string;
+                            itemId: string;
+                            text: string;
+                            sourceReportId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            archived: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a tip */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit or archive a tip */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text?: string;
+                        archived?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            roleId: string;
+                            itemId: string;
+                            text: string;
+                            sourceReportId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            archived: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/training": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Training library */
+        get: {
+            parameters: {
+                query?: {
+                    roleId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            type: "video" | "file" | "markdown";
+                            title: string;
+                            url: string | null;
+                            fileId: string | null;
+                            fileName: string | null;
+                            body: string | null;
+                            attachments: {
+                                roleId: string;
+                                itemId: string | null;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add training (video, file or markdown guide) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        type: "video" | "file" | "markdown";
+                        title: string;
+                        url?: string | null;
+                        fileId?: string | null;
+                        body?: string | null;
+                        attachments?: {
+                            roleId: string;
+                            itemId: string | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            type: "video" | "file" | "markdown";
+                            title: string;
+                            url: string | null;
+                            fileId: string | null;
+                            fileName: string | null;
+                            body: string | null;
+                            attachments: {
+                                roleId: string;
+                                itemId: string | null;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete training */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit training or what it is attached to */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        type?: "video" | "file" | "markdown";
+                        title?: string;
+                        url?: string | null;
+                        fileId?: string | null;
+                        body?: string | null;
+                        attachments?: {
+                            roleId: string;
+                            itemId: string | null;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {string} */
+                            type: "video" | "file" | "markdown";
+                            title: string;
+                            url: string | null;
+                            fileId: string | null;
+                            fileName: string | null;
+                            body: string | null;
+                            attachments: {
+                                roleId: string;
+                                itemId: string | null;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a training file (multipart field "file"). Images are re-encoded; PDFs and MP4 are accepted. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            mime: string;
+                            size: number;
+                            /** @enum {string} */
+                            kind: "photo" | "training";
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a file (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/pairing-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a one-time pairing code for a station */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        roleIds: string[];
+                        name?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            code: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            name: string | null;
+                            roleIds: string[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange a pairing code for a device token (public) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            token: string;
+                            device: {
+                                id: string;
+                                name: string;
+                                roleIds: string[];
+                                lastRoleId: string | null;
+                                /** Format: date-time */
+                                pairedAt: string;
+                                lastSeenAt: string | null;
+                                revokedAt: string | null;
+                                online: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Paired stations */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            roleIds: string[];
+                            lastRoleId: string | null;
+                            /** Format: date-time */
+                            pairedAt: string;
+                            lastSeenAt: string | null;
+                            revokedAt: string | null;
+                            online: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a station record */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename a station or change its roles */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        roleIds?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            roleIds: string[];
+                            lastRoleId: string | null;
+                            /** Format: date-time */
+                            pairedAt: string;
+                            lastSeenAt: string | null;
+                            revokedAt: string | null;
+                            online: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/devices/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a station */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            roleIds: string[];
+                            lastRoleId: string | null;
+                            /** Format: date-time */
+                            pairedAt: string;
+                            lastSeenAt: string | null;
+                            revokedAt: string | null;
+                            online: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/role-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active role links */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            roleId: string;
+                            slug: string;
+                            url: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            revokedAt: string | null;
+                            uploadBytesUsed: number;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create (or rotate) the link for a role; any previous link stops working */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        roleId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            roleId: string;
+                            slug: string;
+                            url: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            revokedAt: string | null;
+                            uploadBytesUsed: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/role-links/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a role link */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/stations/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The station's roles and last role (a role link returns its one role) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            kind: "device" | "link" | "admin";
+                            name: string;
+                            churchName: string;
+                            roles: {
+                                id: string;
+                                name: string;
+                                color: string;
+                                icon: string;
+                            }[];
+                            lastRoleId: string | null;
+                            idleResetMin: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/stations/me/last-role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Remember the last role used on this station */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        roleId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current or next service run for a role, with template, tips, training and nowLocal */
+        get: {
+            parameters: {
+                query: {
+                    roleId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            nowLocal: string;
+                            role: {
+                                id: string;
+                                name: string;
+                                color: string;
+                                icon: string;
+                            };
+                            service: {
+                                id: string;
+                                name: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                startLocal: string;
+                                endLocal: string | null;
+                                scheduleRuleId: string | null;
+                                /** @enum {string} */
+                                status: "upcoming" | "live" | "closed";
+                                reopenUntil: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                effectiveEndLocal: string;
+                                minutesUntilStart: number;
+                                minutesUntilEnd: number;
+                            } | null;
+                            run: {
+                                id: string;
+                                serviceId: string;
+                                roleId: string;
+                                templateVersion: number;
+                                items: {
+                                    [key: string]: {
+                                        done: boolean;
+                                        doneAt: string | null;
+                                        note: string | null;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    };
+                                };
+                                phaseStatus: {
+                                    /** @enum {string} */
+                                    setup: "not_started" | "in_progress" | "done";
+                                    /** @enum {string} */
+                                    service: "not_started" | "in_progress" | "done";
+                                    /** @enum {string} */
+                                    shutdown: "not_started" | "in_progress" | "done";
+                                };
+                                progress: {
+                                    done: number;
+                                    total: number;
+                                    pct: number;
+                                };
+                                firstActivityAt: string | null;
+                                lastActivityAt: string | null;
+                                completedAt: string | null;
+                                closedAt: string | null;
+                                reopenedAt: string | null;
+                            } | null;
+                            items: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                dueLocal: string | null;
+                                minutesUntilDue: number | null;
+                                /** @enum {string} */
+                                dueState: "none" | "upcoming" | "soon" | "overdue" | "done";
+                                tips: {
+                                    id: string;
+                                    roleId: string;
+                                    itemId: string;
+                                    text: string;
+                                    sourceReportId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    archived: boolean;
+                                }[];
+                                trainingIds: string[];
+                            }[];
+                            training: {
+                                id: string;
+                                /** @enum {string} */
+                                type: "video" | "file" | "markdown";
+                                title: string;
+                                url: string | null;
+                                fileId: string | null;
+                                fileName: string | null;
+                                body: string | null;
+                                attachments: {
+                                    roleId: string;
+                                    itemId: string | null;
+                                }[];
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            readOnly: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/runs/{runId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Check or uncheck an item (idempotent; last write wins; the server sets timestamps) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    runId: string;
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        done: boolean;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            run: {
+                                id: string;
+                                serviceId: string;
+                                roleId: string;
+                                templateVersion: number;
+                                items: {
+                                    [key: string]: {
+                                        done: boolean;
+                                        doneAt: string | null;
+                                        note: string | null;
+                                        /** Format: date-time */
+                                        updatedAt: string;
+                                    };
+                                };
+                                phaseStatus: {
+                                    /** @enum {string} */
+                                    setup: "not_started" | "in_progress" | "done";
+                                    /** @enum {string} */
+                                    service: "not_started" | "in_progress" | "done";
+                                    /** @enum {string} */
+                                    shutdown: "not_started" | "in_progress" | "done";
+                                };
+                                progress: {
+                                    done: number;
+                                    total: number;
+                                    pct: number;
+                                };
+                                firstActivityAt: string | null;
+                                lastActivityAt: string | null;
+                                completedAt: string | null;
+                                closedAt: string | null;
+                                reopenedAt: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a problem on an item (multipart: runId, itemId, text, optional photo) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            serviceName: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            serviceStartLocal: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string;
+                            itemTitle: string;
+                            itemDetails: string | null;
+                            text: string | null;
+                            photoFileIds: string[];
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            resolvedAt: string | null;
+                            resolution: string | null;
+                            tipId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a training file attached to one of your roles */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SSE stream of changes for this credential's roles (text/event-stream) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export data as JSON (everything) or CSV (one dataset) */
+        get: {
+            parameters: {
+                query?: {
+                    format?: "json" | "csv";
+                    dataset?: "all" | "services" | "runs" | "reports" | "roles" | "tips" | "training";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>
+export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never
-  responses: never
-  parameters: never
-  requestBodies: never
-  headers: never
-  pathItems: never
+    schemas: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
-export type $defs = Record<string, never>
-export type operations = Record<string, never>
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;
