@@ -1,0 +1,16 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-14T18:00:00Z"},"title":"Runbook mockups","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":1000,"title":"Admin / Dashboard","expand":"fill","is_interactive":true},
+"Services.dc.html":{"x":1360,"y":0,"w":1280,"h":900,"title":"Admin / Services","expand":"fill","is_interactive":true},
+"Template.dc.html":{"x":2720,"y":0,"w":1280,"h":1000,"title":"Admin / Checklist editor","expand":"fill","is_interactive":true},
+"Training.dc.html":{"x":4080,"y":0,"w":1280,"h":900,"title":"Admin / Training","expand":"fill","is_interactive":true},
+"Reports.dc.html":{"x":0,"y":1240,"w":1280,"h":900,"title":"Admin / Reports","expand":"fill","is_interactive":true},
+"Kiosks.dc.html":{"x":1360,"y":1240,"w":1280,"h":960,"title":"Admin / Stations and links","expand":"fill","is_interactive":true},
+"Users.dc.html":{"x":2720,"y":1240,"w":1280,"h":800,"title":"Admin / Users","expand":"fill","is_interactive":true},
+"Settings.dc.html":{"x":4080,"y":1240,"w":1280,"h":1100,"title":"Admin / Settings","expand":"fill","is_interactive":true},
+"RoleKiosk.dc.html":{"x":0,"y":2480,"w":1180,"h":820,"title":"Role / iPad station","expand":"fill","is_interactive":true},
+"RolePhone.dc.html":{"x":1260,"y":2480,"w":390,"h":844,"title":"Role / Phone","is_interactive":true}
+},
+"order":["Main.dc.html","Services.dc.html","Template.dc.html","Training.dc.html","Reports.dc.html","Kiosks.dc.html","Users.dc.html","Settings.dc.html","RoleKiosk.dc.html","RolePhone.dc.html"],
+"notes":{"t1":{"x":0,"y":-260,"text":"Runbook: admin (dark, left sidebar)","kind":"title1","maxW":5360},"t2":{"x":0,"y":2220,"text":"Runbook: role views (dark, iPad station and phone)","kind":"title1","maxW":1650}},
+"designSystems":[]}

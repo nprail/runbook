@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runbook dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1116}
+a{color:inherit;text-decoration:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.navlink:hover{background:#1E242D}
+.btn:hover{background:#262D38}
+@media (max-width:760px){.nav{flex-direction:row;overflow-x:auto}.side{border-right:0!important;border-bottom:1px solid #2A313C;padding:12px!important;gap:10px!important}.navlink{white-space:nowrap}.hide-sm{display:none!important}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1000px;background:#0E1116;color:#E6EAF0;font-family:Inter,system-ui,sans-serif">
+<aside class="side" style="flex:1 1 232px;box-sizing:border-box;padding:20px 14px;background:#12161C;border-right:1px solid #2A313C;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:30px;height:30px;border-radius:8px;background:#7AA2FF;color:#0E1116;display:flex;align-items:center;justify-content:center;font-weight:700">R</div>
+<div style="font-weight:700;font-size:17px">Runbook</div>
+</div>
+<div class="hide-sm" style="margin:0 4px;padding:10px 12px;border:1px solid #2A313C;border-radius:10px;background:#161B22">
+<div style="font-size:12px;color:#9AA4B2">Campus</div>
+<div style="font-size:14px;font-weight:600">NPBC · Main</div>
+</div>
+<nav class="nav">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<a class="navlink" href="{{n.href}}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;background:{{n.bg}};color:{{n.fg}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+<span style="flex:1">{{n.label}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="background:#FF9A9A;color:#2A0F0F;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px">{{n.badge}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<div class="hide-sm" style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #2A313C">
+<div style="width:34px;height:34px;border-radius:50%;background:#2A313C;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">N</div>
+<div><div style="font-size:14px;font-weight:600">Noah</div><div style="font-size:12px;color:#9AA4B2">Admin</div></div>
+</div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9AA4B2"><span style="width:8px;height:8px;border-radius:50%;background:#6EE7A8"></span>Live · starts in 38 min</div>
+<h1 style="margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-0.01em">Sunday 9:00 AM</h1>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<a class="btn" href="RoleKiosk.dc.html" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border:1px solid #2A313C;border-radius:10px;background:#1E242D;font-size:14px;font-weight:600">Preview kiosk</a>
+<a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border-radius:10px;background:#7AA2FF;color:#0E1116;font-size:14px;font-weight:600">Close service</a>
+</div>
+</header>
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="padding:16px 18px;background:#161B22;border:1px solid #2A313C;border-radius:14px">
+<div style="font-size:13px;color:#9AA4B2">{{s.label}}</div>
+<div style="font-size:30px;font-weight:700;margin-top:6px;color:{{s.color}}">{{s.value}}</div>
+<div style="font-size:12px;color:#9AA4B2;margin-top:2px">{{s.note}}</div>
+</div>
+</sc-for>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section style="flex:2 1 460px;min-width:0">
+<h2 style="margin:0 0 12px;font-size:16px;font-weight:600">Roles</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px">
+<sc-for list="{{roles}}" as="r" hint-placeholder-count="6">
+<div style="padding:16px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div style="font-size:15px;font-weight:600">{{r.name}}</div>
+<span style="font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:{{r.chipBg}};color:{{r.chipFg}};white-space:nowrap">{{r.status}}</span>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:26px;font-weight:700">{{r.pct}}%</span><span style="font-size:13px;color:#9AA4B2">{{r.phase}}</span></div>
+<div style="height:8px;border-radius:99px;background:#262D38;overflow:hidden"><div style="height:8px;border-radius:99px;width:{{r.pct}}%;background:{{r.bar}}"></div></div>
+<div style="font-size:12px;color:#9AA4B2">{{r.last}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section style="padding:18px;background:#161B22;border:1px solid #2A313C;border-radius:14px">
+<h2 style="margin:0 0 12px;font-size:16px;font-weight:600">Attention</h2>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{needs}}" as="n" hint-placeholder-count="3">
+<a class="btn" href="{{n.href}}" style="display:flex;gap:12px;padding:12px;border-radius:10px;background:#1E242D;align-items:flex-start;min-height:44px;box-sizing:border-box">
+<span style="margin-top:6px;width:8px;height:8px;border-radius:50%;flex:none;background:{{n.dot}}"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600">{{n.title}}</span><span style="display:block;font-size:13px;color:#9AA4B2;margin-top:2px">{{n.sub}}</span></span>
+</a>
+</sc-for>
+</div>
+</section>
+<section style="padding:18px;background:#161B22;border:1px solid #2A313C;border-radius:14px">
+<h2 style="margin:0 0 4px;font-size:16px;font-weight:600">Recap</h2>
+<div style="font-size:13px;color:#9AA4B2;margin-bottom:12px">Previous Sunday, Dec 7 · 2 services</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{review}}" as="v" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span style="color:#B3BBC7">{{v.k}}</span><span style="font-weight:600;text-align:right">{{v.v}}</span></div>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const nav = [
+{label:'Dashboard',icon:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',href:'Main.dc.html'},
+{label:'Services',icon:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',href:'Services.dc.html'},
+{label:'Roles & checklists',icon:'M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17',href:'Template.dc.html'},
+{label:'Training',icon:'M4 5h16v14H4zM10 9l5 3-5 3z',href:'Training.dc.html'},
+{label:'Reports',icon:'M5 21V4M5 4h12l-2 4 2 4H5',href:'Reports.dc.html',badge:'2'},
+{label:'Kiosks & links',icon:'M5 4h14v16H5zM11 17h2',href:'Kiosks.dc.html'},
+{label:'Users',icon:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',href:'Users.dc.html'},
+{label:'Settings',icon:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',href:'Settings.dc.html'}
+].map((n,i)=>({...n,bg:i===0?'#232B38':'transparent',fg:i===0?'#FFFFFF':'#B3BBC7'}));
+const C={done:['#12281D','#6EE7A8','#6EE7A8'],prog:['#1A2438','#8FB4FF','#7AA2FF'],warn:['#2D2412','#F6C066','#F6C066'],bad:['#301818','#FF9A9A','#FF9A9A'],idle:['#262D38','#B3BBC7','#5B6573']};
+const mk=(name,pct,phase,status,k,last)=>({name,pct,phase,status,last,chipBg:C[k][0],chipFg:C[k][1],bar:C[k][2]});
+return {nav,
+stats:[{label:'Overall',value:'68%',note:'7 roles',color:'#FFFFFF'},{label:'Roles done',value:'2 / 7',note:'Setup or service',color:'#6EE7A8'},{label:'Open reports',value:'2',note:'1 new today',color:'#F6C066'},{label:'Overdue items',value:'1',note:'Required',color:'#FF9A9A'}],
+roles:[mk('ProPresenter',72,'Service phase','In progress','prog','Active 2 min ago'),mk('Sound',85,'Service phase','In progress','prog','Active 1 min ago'),mk('Camera 1',60,'Setup phase','Overdue','bad','1 required item overdue'),mk('Camera 2',100,'Setup done','Done','done','Finished 8:12 AM'),mk('Stream',33,'Setup phase','In progress','warn','Active 6 min ago'),mk('Lighting',0,'Not started','No activity','idle','No activity yet'),mk('Lobby screens',100,'All phases','Done','done','Finished 8:05 AM')],
+needs:[{title:'Camera 1 is behind',sub:'Focus and white balance check is 12 min overdue',dot:'#FF9A9A',href:'Main.dc.html'},{title:'Lighting has not started',sub:'Setup is due in 8 min',dot:'#F6C066',href:'Main.dc.html'},{title:'Report from Sound',sub:'Wireless mic 3 battery low · photo attached',dot:'#8FB4FF',href:'Reports.dc.html'}],
+review:[{k:'Average completion',v:'94%'},{k:'Setup finished',v:'28 min before start'},{k:'Most skipped item',v:'Stream: backup encoder'},{k:'Reports raised',v:'5 (4 resolved)'}]};
+}
+}
+</script>
+</body>
+</html>

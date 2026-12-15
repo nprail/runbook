@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runbook iPad kiosk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1116}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.row:hover{background:#1B212A!important}
+</style>
+</helmet>
+<div style="display:flex;flex-direction:column;min-height:820px;box-sizing:border-box;padding:clamp(16px,2.5vw,32px);gap:20px;background:#0E1116;color:#E6EAF0;font-family:Inter,system-ui,sans-serif">
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:14px">
+<div style="width:44px;height:44px;border-radius:12px;background:#7AA2FF;color:#0E1116;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">R</div>
+<div>
+<h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.01em">{{roleName}}</h1>
+<div style="font-size:15px;color:#9AA4B2;margin-top:2px">Sunday 9:00 AM · starts in 38 min</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:16px">
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#B3BBC7"><span style="width:8px;height:8px;border-radius:50%;background:#6EE7A8"></span>Connected</span>
+<div style="text-align:right"><div style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">{{overall}}</div><div style="font-size:13px;color:#9AA4B2">{{overallNote}}</div></div>
+</div>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<span style="font-size:13px;color:#9AA4B2">Media desk iPad</span>
+<sc-for list="{{roles}}" as="ro" hint-placeholder-count="2">
+<button onClick="{{ro.pick}}" aria-pressed="{{ro.on}}" style="min-height:48px;padding:0 20px;border-radius:999px;border:1px solid {{ro.bd}};background:{{ro.bg}};color:{{ro.fg}};font-size:16px;font-weight:600">{{ro.name}}</button>
+</sc-for>
+</div>
+<div style="height:10px;border-radius:99px;background:#262D38;overflow:hidden"><div style="height:10px;border-radius:99px;background:#7AA2FF;width:{{overallPct}}%"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;flex:1">
+<section style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:10px" role="tablist">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" onClick="{{t.pick}}" style="min-height:56px;padding:0 22px;border-radius:14px;border:1px solid {{t.bd}};background:{{t.bg}};color:{{t.fg}};font-size:17px;font-weight:600">{{t.label}} <span style="font-weight:500;color:#9AA4B2">{{t.count}}</span></button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="4">
+<div class="row" style="display:flex;align-items:center;gap:16px;padding:6px 16px 6px 6px;border-radius:16px;border:1px solid {{i.bd}};background:{{i.bg}}">
+<button role="checkbox" aria-checked="{{i.checked}}" aria-label="{{i.title}}" onClick="{{i.toggle}}" style="flex:none;width:68px;height:68px;border-radius:12px;border:2px solid {{i.boxBd}};background:{{i.boxBg}};display:flex;align-items:center;justify-content:center;color:#0E1116">
+<sc-if value="{{i.done}}" hint-placeholder-val="{{ false }}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+<button onClick="{{i.select}}" style="flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;padding:10px 0;min-height:56px">
+<span style="display:block;font-size:19px;font-weight:600;color:{{i.titleColor}};text-decoration:{{i.strike}}">{{i.title}}</span>
+<span style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><span style="font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:{{i.dueBg}};color:{{i.dueFg}}">{{i.due}}</span><span style="font-size:13px;color:#9AA4B2">{{i.req}}</span></span>
+</button>
+</div>
+</sc-for>
+</div>
+</section>
+<aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:16px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;color:#9AA4B2">Selected step</div>
+<h2 style="margin:0;font-size:20px;font-weight:700">{{sel.title}}</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#B3BBC7">{{sel.sub}}</p>
+<sc-if value="{{sel.fix}}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 14px;border-radius:12px;background:#2D2412;color:#F6C066;font-size:14px;line-height:1.45"><strong>Tip:</strong> {{sel.fix}}</div>
+</sc-if>
+<a class="row" href="#" style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#1E242D;min-height:56px;box-sizing:border-box">
+<span style="width:64px;height:40px;border-radius:8px;background:#232B38;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="#8FB4FF" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg></span>
+<span style="font-size:14px;font-weight:600">Training: Loading a playlist<span style="display:block;font-size:12px;color:#9AA4B2;font-weight:400;margin-top:2px">Video · 2:40</span></span>
+</a>
+<a class="row" href="RolePhone.dc.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;box-sizing:border-box;border-radius:12px;border:1px solid #5A3A3A;background:#2A1A1A;color:#FF9A9A;font-size:16px;font-weight:600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"></path></svg>Report a problem</a>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+state = {role:0, tab:0, sel:'0-0-1', done:{'0-0-0':true,'0-0-1':true}};
+renderVals() {
+const R=['ProPresenter','Lobby screens'];
+const DATA=[
+[[{t:'Power on Mac and confirm HDMI to projector',s:'Check that the output shows the Presenter display.',r:true,d:'Due in 7 min',w:1},{t:'Open today\u2019s playlist',s:'Library > Sunday > current date. Check every slide loaded.',r:true,d:'Due in 2 min',w:1,fix:'The playlist folder is now named by year: Sunday > 2026.'},{t:'Verify stage display on confidence monitor',s:'Stage layout should show clock and next slide.',r:false,d:'Due in 12 min',w:0},{t:'Test lower-third and scripture macros',s:'Fire each once, then clear to logo.',r:true,d:'Due in 22 min',w:0}],
+[{t:'Run slides on cue from the Sunday plan',s:'Follow the service order in Planning Center.',r:true,d:'No deadline',w:0},{t:'Clear to logo during prayer and offering',s:'',r:false,d:'No deadline',w:0},{t:'Confirm sermon title slide is queued',s:'Queue it 5 minutes before the message.',r:true,d:'Before sermon',w:0}],
+[{t:'Clear all layers and save the playlist',s:'',r:true,d:'After service',w:0},{t:'Quit ProPresenter and shut down the Mac',s:'Wait for the display to go dark.',r:false,d:'After service',w:0}]],
+[[{t:'Power on lobby screens',s:'Both TVs should show the loop.',r:true,d:'Due in 15 min',w:0},{t:'Load announcements loop',s:'Open Announcements and choose the dated folder.',r:true,d:'Due in 10 min',w:0,fix:'Check the date on the folder name. Last week\u2019s loop has caused mix-ups.'}],
+[{t:'Switch to the countdown timer at 8:55',s:'',r:false,d:'Before start',w:0}],
+[{t:'Turn off lobby screens',s:'',r:true,d:'After service',w:0}]]];
+const names=['Setup','Service','Shutdown'];
+const st=this.state;
+const D=DATA[st.role];
+const key=(p,i)=>st.role+'-'+p+'-'+i;
+const isDone=(p,i)=>!!st.done[key(p,i)];
+const total=D.reduce((a,p)=>a+p.length,0);
+const dn=D.reduce((a,p,pi)=>a+p.filter((x,i)=>isDone(pi,i)).length,0);
+const roles=R.map((name,i)=>({name,on:String(i===st.role),bg:i===st.role?'#7AA2FF':'#161B22',fg:i===st.role?'#0E1116':'#B3BBC7',bd:i===st.role?'#7AA2FF':'#2A313C',pick:()=>this.setState({role:i,tab:0,sel:i+'-0-0'})}));
+const tabs=names.map((l,p)=>{const c=D[p].filter((x,i)=>isDone(p,i)).length;const on=p===st.tab;return {label:l,count:c+' / '+D[p].length,bg:on?'#232B38':'#161B22',fg:on?'#FFFFFF':'#B3BBC7',bd:on?'#7AA2FF':'#2A313C',pick:()=>this.setState({tab:p})};});
+const tab=st.tab;
+const items=D[tab].map((x,i)=>{const k=key(tab,i);const d=isDone(tab,i);const sel=st.sel===k;return {title:x.t,checked:String(d),done:d,req:x.r?'Required':'Optional',due:d?'Done':x.d,dueBg:d?'#12281D':(x.w?'#2D2412':'#262D38'),dueFg:d?'#6EE7A8':(x.w?'#F6C066':'#B3BBC7'),bg:sel?'#1E252F':'#161B22',bd:sel?'#7AA2FF':'#2A313C',boxBg:d?'#6EE7A8':'transparent',boxBd:d?'#6EE7A8':'#5B6573',titleColor:d?'#9AA4B2':'#FFFFFF',strike:d?'line-through':'none',toggle:()=>this.setState({done:{...st.done,[k]:!d},sel:k}),select:()=>this.setState({sel:k})};});
+const parts=st.sel.split('-');
+const cur=(D[tab][Number(parts[2])])||D[tab][0];
+const sel={title:cur.t,sub:cur.s||'No extra details for this step.',fix:cur.fix||''};
+return {roleName:R[st.role],roles,tabs,items,sel,overall:dn+' / '+total,overallNote:'steps complete',overallPct:Math.round(dn/total*100)};
+}
+}
+</script>
+</body>
+</html>

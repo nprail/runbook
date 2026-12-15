@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runbook settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1116}
+a{color:inherit;text-decoration:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.navlink:hover{background:#1E242D}
+.btn:hover{background:#262D38}
+button{font-family:inherit;cursor:pointer}
+@media (max-width:760px){.nav{flex-direction:row;overflow-x:auto}.side{border-right:0!important;border-bottom:1px solid #2A313C;padding:12px!important;gap:10px!important}.navlink{white-space:nowrap}.hide-sm{display:none!important}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1100px;background:#0E1116;color:#E6EAF0;font-family:Inter,system-ui,sans-serif">
+<aside class="side" style="flex:1 1 232px;box-sizing:border-box;padding:20px 14px;background:#12161C;border-right:1px solid #2A313C;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:30px;height:30px;border-radius:8px;background:#7AA2FF;color:#0E1116;display:flex;align-items:center;justify-content:center;font-weight:700">R</div>
+<div style="font-weight:700;font-size:17px">Runbook</div>
+</div>
+<div class="hide-sm" style="margin:0 4px;padding:10px 12px;border:1px solid #2A313C;border-radius:10px;background:#161B22">
+<div style="font-size:12px;color:#9AA4B2">Campus</div>
+<div style="font-size:14px;font-weight:600">NPBC · Main</div>
+</div>
+<nav class="nav">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<a class="navlink" href="{{n.href}}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;background:{{n.bg}};color:{{n.fg}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+<span style="flex:1">{{n.label}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="background:#FF9A9A;color:#2A0F0F;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px">{{n.badge}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<div class="hide-sm" style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #2A313C">
+<div style="width:34px;height:34px;border-radius:50%;background:#2A313C;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">N</div>
+<div><div style="font-size:14px;font-weight:600">Noah</div><div style="font-size:12px;color:#9AA4B2">Admin</div></div>
+</div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="font-size:13px;color:#9AA4B2">Saved on the server, no environment variables needed</div>
+<h1 style="margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-0.01em">Settings</h1>
+</div>
+<a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border-radius:10px;background:#7AA2FF;color:#0E1116;font-size:14px;font-weight:600">Save changes</a>
+</header>
+<section style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-direction:column;gap:16px"><div><h2 style="margin:0;font-size:16px;font-weight:600">General</h2><div style="font-size:13px;color:#9AA4B2;margin-top:2px">Church and server identity</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><label for="general0" style="font-size:13px;font-weight:600;color:#B3BBC7">Church name</label><input id="general0" value="NPBC Media" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Shown in the app and on the iPad</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="general1" style="font-size:13px;font-weight:600;color:#B3BBC7">Campus timezone</label><input id="general1" value="America/Indiana/Indianapolis" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Used only to know what time it is now. Service times are never converted</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="general2" style="font-size:13px;font-weight:600;color:#B3BBC7">Public URL</label><input id="general2" value="https://runbook.npbc.example" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Used in role links and QR codes</div></div></div></section>
+<section style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-direction:column;gap:16px"><div><h2 style="margin:0;font-size:16px;font-weight:600">Services</h2><div style="font-size:13px;color:#9AA4B2;margin-top:2px">How services are created and closed</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><label for="services0" style="font-size:13px;font-weight:600;color:#B3BBC7">Default service length (min)</label><input id="services0" value="75" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Used when a service has no end time</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="services1" style="font-size:13px;font-weight:600;color:#B3BBC7">Create services ahead (days)</label><input id="services1" value="14" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">For recurring rules</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="services2" style="font-size:13px;font-weight:600;color:#B3BBC7">Auto-close after end (min)</label><input id="services2" value="180" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Closed runs become read-only</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="services3" style="font-size:13px;font-weight:600;color:#B3BBC7">Reopen window (hours)</label><input id="services3" value="6" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">How long a reopened service stays live</div></div></div></section>
+<section style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-direction:column;gap:16px"><div><h2 style="margin:0;font-size:16px;font-weight:600">Kiosks and Attention</h2><div style="font-size:13px;color:#9AA4B2;margin-top:2px">What shows on stations and the dashboard</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><label for="kiosks0" style="font-size:13px;font-weight:600;color:#B3BBC7">Kiosk idle reset (min)</label><input id="kiosks0" value="10" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Returns to the role home</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="kiosks1" style="font-size:13px;font-weight:600;color:#B3BBC7">Pairing code expiry (min)</label><input id="kiosks1" value="10" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">New codes only</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="kiosks2" style="font-size:13px;font-weight:600;color:#B3BBC7">No-activity warning (min before start)</label><input id="kiosks2" value="30" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Used when Setup has no deadline</div></div></div></section>
+<section style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-direction:column;gap:16px"><div><h2 style="margin:0;font-size:16px;font-weight:600">Security and uploads</h2><div style="font-size:13px;color:#9AA4B2;margin-top:2px">Sessions and files</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><label for="security0" style="font-size:13px;font-weight:600;color:#B3BBC7">Admin session length (days)</label><input id="security0" value="14" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Cookie lifetime</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="security1" style="font-size:13px;font-weight:600;color:#B3BBC7">Max photo size (MB)</label><input id="security1" value="10" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Photos are re-encoded and stripped of location data</div></div><div style="display:flex;flex-direction:column;gap:6px"><label for="security2" style="font-size:13px;font-weight:600;color:#B3BBC7">Upload quota per role link (MB)</label><input id="security2" value="200" style="min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:0 12px;width:100%"><div style="font-size:12px;color:#9AA4B2">Stops abuse of public links</div></div></div></section>
+<section style="padding:20px;background:#161B22;border:1px solid #2A313C;border-radius:14px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<div><h2 style="margin:0;font-size:16px;font-weight:600">Data</h2><div style="font-size:13px;color:#9AA4B2;margin-top:2px">Export everything as JSON or CSV. Back up the /data folder and MongoDB separately.</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border:1px solid #2A313C;border-radius:10px;background:#1E242D;font-size:14px;font-weight:600">Export JSON</a><a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border:1px solid #2A313C;border-radius:10px;background:#1E242D;font-size:14px;font-weight:600">Export CSV</a></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+
+navItems(active) {
+return [
+{label:'Dashboard',icon:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',href:'Main.dc.html'},
+{label:'Services',icon:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',href:'Services.dc.html'},
+{label:'Roles & checklists',icon:'M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17',href:'Template.dc.html'},
+{label:'Training',icon:'M4 5h16v14H4zM10 9l5 3-5 3z',href:'Training.dc.html'},
+{label:'Reports',icon:'M5 21V4M5 4h12l-2 4 2 4H5',href:'Reports.dc.html',badge:'2'},
+{label:'Kiosks & links',icon:'M5 4h14v16H5zM11 17h2',href:'Kiosks.dc.html'},
+{label:'Users',icon:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',href:'Users.dc.html'},
+{label:'Settings',icon:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',href:'Settings.dc.html'}
+].map((n,i)=>({...n,bg:i===active?'#232B38':'transparent',fg:i===active?'#FFFFFF':'#B3BBC7'}));
+}
+renderVals() {
+const nav = this.navItems(7);
+return {nav};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runbook reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1116}
+a{color:inherit;text-decoration:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.navlink:hover{background:#1E242D}
+.btn:hover{background:#262D38}
+button{font-family:inherit;cursor:pointer}
+@media (max-width:760px){.nav{flex-direction:row;overflow-x:auto}.side{border-right:0!important;border-bottom:1px solid #2A313C;padding:12px!important;gap:10px!important}.navlink{white-space:nowrap}.hide-sm{display:none!important}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:900px;background:#0E1116;color:#E6EAF0;font-family:Inter,system-ui,sans-serif">
+<aside class="side" style="flex:1 1 232px;box-sizing:border-box;padding:20px 14px;background:#12161C;border-right:1px solid #2A313C;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:30px;height:30px;border-radius:8px;background:#7AA2FF;color:#0E1116;display:flex;align-items:center;justify-content:center;font-weight:700">R</div>
+<div style="font-weight:700;font-size:17px">Runbook</div>
+</div>
+<div class="hide-sm" style="margin:0 4px;padding:10px 12px;border:1px solid #2A313C;border-radius:10px;background:#161B22">
+<div style="font-size:12px;color:#9AA4B2">Campus</div>
+<div style="font-size:14px;font-weight:600">NPBC · Main</div>
+</div>
+<nav class="nav">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<a class="navlink" href="{{n.href}}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;background:{{n.bg}};color:{{n.fg}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+<span style="flex:1">{{n.label}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="background:#FF9A9A;color:#2A0F0F;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px">{{n.badge}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<div class="hide-sm" style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #2A313C">
+<div style="width:34px;height:34px;border-radius:50%;background:#2A313C;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">N</div>
+<div><div style="font-size:14px;font-weight:600">Noah</div><div style="font-size:12px;color:#9AA4B2">Admin</div></div>
+</div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="font-size:13px;color:#9AA4B2">Reports from volunteers</div>
+<h1 style="margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-0.01em">Reports</h1>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px" role="tablist">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button role="tab" onClick="{{f.pick}}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid {{f.bd}};background:{{f.bg}};color:{{f.fg}};font-size:14px;font-weight:600">{{f.label}} <span style="font-weight:500;color:#9AA4B2">{{f.n}}</span></button>
+</sc-for>
+</div>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<button onClick="{{r.pick}}" style="text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1px solid {{r.bd}};background:{{r.bg}};color:#E6EAF0;min-height:44px">
+<span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:14px;font-weight:600">{{r.role}} · {{r.item}}</span><span style="font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:{{r.chipBg}};color:{{r.chipFg}}">{{r.status}}</span></span>
+<span style="font-size:13px;color:#B3BBC7">{{r.text}}</span>
+<span style="font-size:12px;color:#9AA4B2">{{r.when}}</span>
+</button>
+</sc-for>
+</section>
+<section style="flex:1.4 1 360px;min-width:0;background:#161B22;border:1px solid #2A313C;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px">
+<div>
+<div style="font-size:13px;color:#9AA4B2">{{sel.role}} · Sunday 9:00 AM</div>
+<h2 style="margin:4px 0 0;font-size:20px;font-weight:700">{{sel.item}}</h2>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#E6EAF0">{{sel.text}}</p>
+<div style="height:200px;border-radius:12px;background:#1E242D;border:1px solid #2A313C;display:flex;align-items:center;justify-content:center;color:#9AA4B2;font-size:13px" data-picture-slot>Photo from volunteer</div>
+<div style="padding:12px 14px;border-radius:12px;background:#1E242D">
+<div style="font-size:12px;color:#9AA4B2;margin-bottom:4px">Item on checklist</div>
+<div style="font-size:14px;font-weight:600">{{sel.item}}</div>
+<div style="font-size:13px;color:#B3BBC7;margin-top:2px">{{sel.desc}}</div>
+</div>
+<label for="resolution" style="font-size:13px;font-weight:600;color:#B3BBC7">Resolution note</label>
+<textarea id="resolution" rows="3" style="box-sizing:border-box;width:100%;border-radius:10px;border:1px solid #3A4350;background:#0E1116;color:#E6EAF0;font:inherit;font-size:14px;padding:12px;resize:vertical">Swapped batteries. Added a spare-battery check to setup.</textarea>
+<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:#E6EAF0"><input type="checkbox" checked style="width:20px;height:20px;accent-color:#7AA2FF">Save as a Tip on this item</label>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border:1px solid #2A313C;border-radius:10px;background:#1E242D;font-size:14px;font-weight:600">Acknowledge</a>
+<a class="btn" href="#" style="min-height:44px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;border-radius:10px;background:#7AA2FF;color:#0E1116;font-size:14px;font-weight:600">Resolve</a>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+state = {sel:0, f:0};
+navItems(active) {
+return [
+{label:'Dashboard',icon:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',href:'Main.dc.html'},
+{label:'Services',icon:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',href:'Services.dc.html'},
+{label:'Roles & checklists',icon:'M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17',href:'Template.dc.html'},
+{label:'Training',icon:'M4 5h16v14H4zM10 9l5 3-5 3z',href:'Training.dc.html'},
+{label:'Reports',icon:'M5 21V4M5 4h12l-2 4 2 4H5',href:'Reports.dc.html',badge:'2'},
+{label:'Kiosks & links',icon:'M5 4h14v16H5zM11 17h2',href:'Kiosks.dc.html'},
+{label:'Users',icon:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',href:'Users.dc.html'},
+{label:'Settings',icon:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',href:'Settings.dc.html'}
+].map((n,i)=>({...n,bg:i===active?'#232B38':'transparent',fg:i===active?'#FFFFFF':'#B3BBC7'}));
+}
+renderVals() {
+const nav = this.navItems(4);
+const R=[
+{role:'Sound',item:'Check wireless mic batteries',text:'Wireless mic 3 battery low. It cut out during sound check. Used mic 4 instead.',when:'Today 8:21 AM',st:0,desc:'All handhelds and bodypacks show 3 bars or more.'},
+{role:'Camera 1',item:'Focus and white balance check',text:'Tripod head is loose and the shot drifts down.',when:'Today 8:05 AM',st:0,desc:'Zoom to the pulpit, focus, then set white balance on the card.'},
+{role:'Stream',item:'Start encoder 10 min early',text:'Encoder dropped to 720p after launch. Restarting fixed it.',when:'Dec 7 · 10:41 AM',st:1,desc:'Start streaming to the test key and confirm 1080p.'},
+{role:'Lobby screens',item:'Load announcements loop',text:'Loop file was last week\u2019s version.',when:'Dec 7 · 8:40 AM',st:2,desc:'Open Announcements, choose the dated folder.'},
+{role:'Lighting',item:'Recall Sunday scene',text:'Scene 3 does not recall the stage wash.',when:'Nov 30 · 8:12 AM',st:2,desc:'Recall scene 3 and check the wash.'}];
+const SN=['Open','Acknowledged','Resolved'];
+const CH=[['#301818','#FF9A9A'],['#2D2412','#F6C066'],['#12281D','#6EE7A8']];
+const f=this.state.f;
+const idx=R.map((r,i)=>i).filter(i=>f===0?R[i].st<2:R[i].st===2);
+const sel=R[idx.includes(this.state.sel)?this.state.sel:idx[0]];
+const rows=idx.map(i=>{const r=R[i];const on=i===this.state.sel;return {role:r.role,item:r.item,text:r.text,when:r.when,status:SN[r.st],chipBg:CH[r.st][0],chipFg:CH[r.st][1],bg:on?'#232B38':'#161B22',bd:on?'#7AA2FF':'#2A313C',pick:()=>this.setState({sel:i})};});
+const filters=[{label:'Needs action',n:3},{label:'Resolved',n:2}].map((x,i)=>({...x,bg:i===f?'#232B38':'#161B22',fg:i===f?'#FFFFFF':'#B3BBC7',bd:i===f?'#7AA2FF':'#2A313C',pick:()=>this.setState({f:i,sel:i===0?0:3})}));
+return {nav,rows,filters,sel};
+}
+}
+</script>
+</body>
+</html>
