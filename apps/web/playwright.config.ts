@@ -1,10 +1,10 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test'
 
-const port = Number(process.env.E2E_PORT ?? 4173);
+const port = Number(process.env.E2E_PORT ?? 4173)
 
 /**
- * End-to-end tests run against the production build: `pnpm build` first, then
- * `pnpm test:e2e`. The web server is the real Fastify app with an in-memory
+ * End-to-end tests run against the production build: `npm run build` first, then
+ * `npm run test:e2e`. The web server is the real Fastify app with an in-memory
  * MongoDB loaded with demo data (apps/server/scripts/e2e-server.ts).
  */
 export default defineConfig({
@@ -23,12 +23,17 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, storageState: 'e2e/.auth/admin.json' },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 2,
+        storageState: 'e2e/.auth/admin.json',
+      },
       dependencies: ['setup'],
     },
   ],
   webServer: {
-    command: 'pnpm --filter @runbook/server e2e:server',
+    command: 'npm run e2e:server -w @runbook/server',
     cwd: '../..',
     url: `http://127.0.0.1:${port}/healthz`,
     env: { PORT: String(port) },
@@ -36,4 +41,4 @@ export default defineConfig({
     timeout: 120_000,
     stdout: 'pipe',
   },
-});
+})

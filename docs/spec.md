@@ -7,12 +7,14 @@ Working name: **Runbook**. Open source (MIT), self-hosted. Status: draft v0.4 (f
 ## 1. Goals and non-goals
 
 **Goals**
+
 - Give every volunteer role a Setup / Service / Shutdown checklist, usable with no login on a station iPad or a phone.
 - Give leaders a live dashboard of progress, plus a way to collect and fix problems volunteers hit.
 - Attach training (video, guide, link) next to each checklist.
 - Be easy to self-host: one `docker compose up`, with configuration done in the web UI.
 
 **Non-goals (v1)**
+
 - Scheduling or service planning (stays in Planning Center).
 - AI "talk-it-out" capture, Notion/Docs import (v2).
 - Multi-tenant SaaS, billing.
@@ -23,11 +25,11 @@ Working name: **Runbook**. Open source (MIT), self-hosted. Status: draft v0.4 (f
 
 ## 2. Users and access
 
-| Actor | How they get in | Can do |
-|---|---|---|
-| **Admin / leader** | Email + password (optional OIDC later), cookie session | Everything: build roles, templates, services, training, review dashboard, triage reports, manage kiosks, links and other admins. All admins are equal (no permission levels in v1) |
-| **Kiosk (iPad)** | Paired device token, scoped to a **station**: one or more roles | Switch between the station's roles, open a role's active checklist, check items, report an issue, view training |
-| **Volunteer on phone** | Role link or QR (long random slug, revocable) | Same as kiosk, for the one role the link belongs to |
+| Actor                  | How they get in                                                 | Can do                                                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Admin / leader**     | Email + password (optional OIDC later), cookie session          | Everything: build roles, templates, services, training, review dashboard, triage reports, manage kiosks, links and other admins. All admins are equal (no permission levels in v1) |
+| **Kiosk (iPad)**       | Paired device token, scoped to a **station**: one or more roles | Switch between the station's roles, open a role's active checklist, check items, report an issue, view training                                                                    |
+| **Volunteer on phone** | Role link or QR (long random slug, revocable)                   | Same as kiosk, for the one role the link belongs to                                                                                                                                |
 
 No volunteer accounts. Anyone with a role link can act on that role, so links are revocable and rotatable.
 
@@ -47,6 +49,7 @@ No volunteer accounts. Anyone with a role link can act on that role, so links ar
 ## 4. v1 features
 
 ### 4.1 Checklists and kiosk
+
 - Phase tabs or sections (Setup, Service, Shutdown) with big tap targets.
 - Check, uncheck, and optional per-item note. Items can be marked `required`.
 - Optional **deadline** per item: minutes before or after an anchor. The anchor is the service start for Setup and Service items and the service end for Shutdown items. If a service has no end time, end = start + the default service length (a setting, default 75 min). Deadlines are computed on the local wall clock (see 6.1). Overdue required items feed the dashboard.
@@ -57,21 +60,25 @@ No volunteer accounts. Anyone with a role link can act on that role, so links ar
 - Services auto-rollover: kiosk shows the next/current service's run automatically.
 
 ### 4.2 Dashboard (web)
+
 - Grid of roles with phase, % complete, last activity, status (`not started | in progress | done | attention`). Percent complete = checked items divided by all items in the run (required and optional, all phases).
 - **Attention** panel: open reports, required items unchecked past their deadline, and roles with no activity by their first Setup deadline (or, with none set, by 30 min before start; configurable).
 - **Recap** (previous service): per-role completion, items most often skipped, time to complete each phase, reports raised.
 - Live updates over SSE.
 
 ### 4.3 Reports and tips
+
 - Volunteer taps Report on an item, adds text and/or a photo (photo capture from the iPad camera or phone is in v1).
 - Leader inbox with status `open | acknowledged | resolved`.
 - Resolve with an optional "save as Tip" that attaches to the role's item (by `itemId`).
 
 ### 4.4 Training tab
+
 - Per-role and per-item training: video link (YouTube/Vimeo/direct), uploaded file, or markdown guide.
 - Shown in a Training tab on the role page and inline on the item detail.
 
 ### 4.5 Admin
+
 - Role and template editor (drag to reorder, bulk paste from text), publish new template version.
 - Service scheduler (recurring rules plus one-offs).
 - Kiosk management: create pairing code, name the station, assign one or more roles, revoke.
@@ -84,7 +91,7 @@ No volunteer accounts. Anyone with a role link can act on that role, so links ar
 ## 5. Architecture
 
 ```
-runbook/                    pnpm monorepo, TypeScript
+runbook/                    npm workspaces monorepo, TypeScript
 ├─ packages/
 │  ├─ contract/             Zod schemas, shared types, OpenAPI generation
 │  └─ config/               tsconfig, eslint
@@ -98,6 +105,7 @@ runbook/                    pnpm monorepo, TypeScript
 **TypeScript note:** everything is TypeScript except the native iPad app, which is Swift. The contract package defines Zod schemas, the server emits an OpenAPI document from them, and the iOS client is generated from that document (swift-openapi-generator), so the API stays single-sourced.
 
 ### 5.1 Server
+
 - Node 26 (current), Fastify (latest major), `fastify-type-provider-zod`, `@fastify/swagger`, `@fastify/cookie`, `@fastify/rate-limit`, `@fastify/multipart`, `@fastify/helmet`, `@fastify/static`. All dependencies pinned to the latest stable releases at project start, updated with Renovate.
 - MongoDB via the official driver (typed collections, Zod-validated at the edge). Mongoose not needed.
 - Realtime: SSE for dashboard and kiosk updates, using an in-process event bus. **v1 is single-instance by design** (one `runbook` container); running several instances would drop events. Scaling out is a v2 item (Mongo change streams on a replica set). Behind a reverse proxy, response buffering must be off for `/events` routes (Caddy and Cloudflare Tunnel are fine by default).
@@ -107,11 +115,13 @@ runbook/                    pnpm monorepo, TypeScript
 - Logging via pino with redaction: slugs in `/r/:slug` paths, device tokens and cookies are never logged. Health at `/healthz`.
 
 ### 5.2 Web app
+
 - React (latest), Vite, Tailwind (latest), TanStack Router and Query, React Hook Form with Zod resolvers, dnd-kit for ordering.
 - Two surfaces in one bundle: `/admin/*` (leaders) and `/r/:slug` (public role page for phones, mobile-first, installable PWA).
 - Generated API client from the OpenAPI document.
 
 ### 5.3 iPad app
+
 - SwiftUI, latest iPadOS as the deployment target, landscape and portrait, Guided Access friendly (single-app kiosk). Decision: native Swift, not Capacitor.
 - Station support: a role switcher for multi-role stations; the last role is stored on the device (and mirrored to `devices.lastRoleId`).
 - Online-only: no local database or outbox. Shows last loaded state with a connection banner and disables writes while offline; retries automatically.
@@ -166,6 +176,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 **Indexes:** `runs {serviceId, roleId}` unique; `reports {status, createdAt}`; `devices {tokenHash}` unique; `roleLinks {slug}` unique; `tips {roleId, itemId}`; TTL on pairing codes and expired sessions; `services {campusId, startLocal}` (local strings sort correctly as text).
 
 ### 6.1 Time handling
+
 - **Floating times:** `startLocal`, `endLocal` and recurring `startTime` are zone-agnostic strings (`YYYY-MM-DDTHH:mm`, no offset, no `Z`). They mean "9:00 on that day wherever the church is". They are never converted to UTC for storage, API payloads or exports.
 - **The campus timezone is used for one thing:** converting the real current instant into the campus's local wall time (`nowLocal`) to compare against those strings. It lives in Settings (IANA name, per campus). Changing it never alters stored services.
 - **Instants stay instants:** event timestamps such as `createdAt`, `updatedAt`, `doneAt`, `lastActivityAt`, `reopenUntil` and audit entries are real UTC instants. Showing one next to a service time converts it to campus local time first.
@@ -176,6 +187,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 ## 7. API (Fastify, `/api/v1`)
 
 **Auth and devices**
+
 - `POST /auth/login`, `POST /auth/logout`, `GET /me`
 - `GET /server-info` (public: name, version, API compat), `POST /devices/pairing-codes` (admin, body: `roleIds`, optional name), `POST /devices/pair` (public, code → device token)
 - `GET/PATCH/DELETE /devices` (PATCH edits name and roles), `POST /devices/:id/revoke`
@@ -183,6 +195,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - `POST /role-links`, `DELETE /role-links/:id`
 
 **Admin**
+
 - `GET/POST/PATCH/DELETE /roles`
 - `GET/PUT /roles/:id/template` (`POST .../publish`)
 - `GET/POST/PATCH /services`, `POST /services/:id/close`
@@ -195,6 +208,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - `GET /export` (JSON/CSV)
 
 **Runner (device token scoped to its roles, or a role link scoped to one role; the run's `roleId` must be allowed by the credential)**
+
 - `GET /runner/stations/me` → the station's roles and last role (device tokens; a role link returns its single role)
 - `GET /runner/current?roleId=` → current/next service run plus template, tips and training, and `nowLocal`
 - `PUT /runner/runs/:runId/items/:itemId` → `{ done, note? }` (the server sets the timestamp)
@@ -202,6 +216,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - `GET /runner/events` (SSE)
 
 ### 7.1 Concurrency and realtime
+
 - Item updates are idempotent `PUT`s with an explicit `done` value; the server stamps `updatedAt` and the last write per item wins, so two devices on one role converge.
 - Every change is pushed over SSE to the dashboard and other devices on the same role.
 - On reconnect, clients refetch the current run. There is no offline queue; writes fail visibly when the connection is down.
@@ -229,6 +244,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - **iPad app:** one generic app published on the App Store (source also open). It has no server baked in: on first launch the user enters their server URL (or scans a QR code from Settings), then enters the pairing code. The URL is stored with the device token in Keychain and can be changed from a hidden admin gesture or by unpairing.
 
 ## 10. Security and privacy
+
 - Device tokens: 256-bit random, stored hashed, revocable, scoped to their station's roles; rate-limited.
 - Role-link slugs: 128-bit+ random, stored as-is (they must be shown in the admin UI), revocable and rotatable, scoped to one role. They are public bearer links, so each has its own rate limit and upload quota, and slugs are redacted from logs.
 - Every runner request checks that the target run's role is within the credential's roles.
@@ -238,6 +254,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - Audit log for template publishes, device pair/revoke, link rotation, report resolutions, reopens, and user changes.
 
 ## 11. Testing
+
 - Contract: Zod schemas are the source of truth; OpenAPI snapshot test fails on unintended changes.
 - Server: Vitest with `mongodb-memory-server`; concurrency tests (simultaneous item updates converge, reopen/close rules).
 - Web: Vitest plus Playwright for kiosk-style and admin flows.
@@ -254,6 +271,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 6. **M6 Hardening**: security review, docs, seed demo data, v1.0.
 
 ## 13. v2 backlog
+
 - Talk-it-out voice capture to checklist (speech-to-text plus LLM formatter).
 - Imports: Notion page link, Google Docs, markdown.
 - Email (SMTP or Postmark): password reset, weekly digest, report alerts.
@@ -266,6 +284,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - Optional hosted multi-tenant mode.
 
 ## 14. Decisions from review
+
 1. Native SwiftUI iPad app stays (not Capacitor).
 2. Per-item deadlines: yes (see 4.1).
 3. Report photos: in v1.
@@ -283,4 +302,5 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 15. Service times are floating local-time strings, not UTC; the campus timezone is only used to compute `nowLocal`.
 
 ## 15. Mockup coverage
+
 The mockups (canvas) match v0.4. Admin: Dashboard, Services, Checklist editor, Training, Reports, Stations and links, Users, Settings. Role views: iPad station (with role switcher) and Phone (report sheet). Not mocked: first-run setup wizard, login and forced password change, empty states, service/role-link detail dialogs.

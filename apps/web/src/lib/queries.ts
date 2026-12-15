@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, setCsrfToken, unwrap } from '../api/client';
-import type { User } from '../api/types';
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, ApiError, setCsrfToken, unwrap } from '../api/client'
+import type { User } from '../api/types'
 
 export const qk = {
   serverInfo: ['server-info'] as const,
@@ -18,10 +18,14 @@ export const qk = {
   links: ['role-links'] as const,
   users: ['users'] as const,
   tips: (roleId: string) => ['tips', roleId] as const,
-};
+}
 
 export function useServerInfo() {
-  return useQuery({ queryKey: qk.serverInfo, queryFn: () => unwrap(api.GET('/api/v1/server-info')), staleTime: 60_000 });
+  return useQuery({
+    queryKey: qk.serverInfo,
+    queryFn: () => unwrap(api.GET('/api/v1/server-info')),
+    staleTime: 60_000,
+  })
 }
 
 export function useMe() {
@@ -29,32 +33,38 @@ export function useMe() {
     queryKey: qk.me,
     queryFn: async () => {
       try {
-        const me = await unwrap(api.GET('/api/v1/me'));
-        setCsrfToken(me.csrfToken);
-        return me;
+        const me = await unwrap(api.GET('/api/v1/me'))
+        setCsrfToken(me.csrfToken)
+        return me
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null;
-        throw e;
+        if (e instanceof ApiError && e.status === 401) return null
+        throw e
       }
     },
     staleTime: 5 * 60_000,
     retry: false,
-  });
+  })
 }
 
 export function useSignedIn() {
-  const qc = useQueryClient();
+  const qc = useQueryClient()
   return (me: { user: User; csrfToken: string }) => {
-    setCsrfToken(me.csrfToken);
-    qc.setQueryData(qk.me, me);
-    void qc.invalidateQueries({ queryKey: qk.serverInfo });
-  };
+    setCsrfToken(me.csrfToken)
+    qc.setQueryData(qk.me, me)
+    void qc.invalidateQueries({ queryKey: qk.serverInfo })
+  }
 }
 
 export function useSettings() {
-  return useQuery({ queryKey: qk.settings, queryFn: () => unwrap(api.GET('/api/v1/settings')) });
+  return useQuery({
+    queryKey: qk.settings,
+    queryFn: () => unwrap(api.GET('/api/v1/settings')),
+  })
 }
 
 export function useRoles() {
-  return useQuery({ queryKey: qk.roles, queryFn: () => unwrap(api.GET('/api/v1/roles')) });
+  return useQuery({
+    queryKey: qk.roles,
+    queryFn: () => unwrap(api.GET('/api/v1/roles')),
+  })
 }

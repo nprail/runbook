@@ -5,18 +5,27 @@
 ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS build
-ENV CI=true
-RUN npm install -g pnpm@12.29.0
 WORKDIR /src
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY package.json package-lock.json ./
 COPY packages/config/package.json packages/config/
 COPY packages/contract/package.json packages/contract/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
-RUN pnpm --filter @runbook/server build && pnpm --filter @runbook/web build
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm --filter @runbook/server deploy --prod /out
+RUN npm run build -w @runbook/server && npm run build -w @runbook/web
+
+# Production dependencies of the server only. Workspace packages are bundled
+# into dist by esbuild, so their links are dropped.
+FROM node:${NODE_VERSION}-slim AS deps
+WORKDIR /src
+COPY package.json package-lock.json ./
+COPY packages/config/package.json packages/config/
+COPY packages/contract/package.json packages/contract/
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev -w @runbook/server --include-workspace-root=false \
+ && rm -rf node_modules/@runbook
 
 FROM node:${NODE_VERSION}-slim AS runtime
 ARG VERSION=dev
@@ -26,8 +35,8 @@ ENV NODE_ENV=production \
     WEB_DIR=/app/web \
     RUNBOOK_VERSION=${VERSION}
 WORKDIR /app
-COPY --from=build /out/package.json ./package.json
-COPY --from=build /out/node_modules ./node_modules
+COPY --from=build /src/apps/server/package.json ./package.json
+COPY --from=deps /src/node_modules ./node_modules
 COPY --from=build /src/apps/server/dist ./dist
 COPY --from=build /src/apps/web/dist ./web
 # `docker compose exec runbook node cli reset-password you@example.org`

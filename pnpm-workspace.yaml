@@ -1,8 +1,0 @@
-packages:
-  - packages/*
-  - apps/*
-allowBuilds:
-  sharp: true
-  "@node-rs/argon2": true
-  mongodb-memory-server: true
-  esbuild: true

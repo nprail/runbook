@@ -14,29 +14,29 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck, test, build
+    name: Lint, format, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
       - name: OpenAPI contract is up to date
         run: |
-          pnpm gen:api
+          npm run gen:api
           git diff --exit-code -- packages/contract/openapi.json apps/web/src/api/schema.d.ts
-      - run: pnpm test
-      - run: pnpm build
+      - run: npm test
+      - run: npm run build
       - name: Install Playwright browser
-        run: pnpm --filter @runbook/web exec playwright install --with-deps chromium
+        run: npx -w @runbook/web playwright install --with-deps chromium
       - name: End-to-end tests
-        run: pnpm test:e2e
+        run: npm run test:e2e
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

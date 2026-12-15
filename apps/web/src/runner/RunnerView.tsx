@@ -1,48 +1,102 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { time, PHASES } from '@runbook/contract';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { rawFetch, runnerClient, unwrap, type RunnerCredential } from '../api/client';
-import { useEventStream } from '../api/sse';
-import type { Phase, RunnerCurrent, RunnerItem, Training } from '../api/types';
-import { TrainingViewer } from '../admin/TrainingPage';
-import { Button, Chip, cx, Empty, ErrorBox, Icon, Loading, Modal, ProgressBar, Tabs, Textarea, useToast, type Tone } from '../components/ui';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { time, PHASES } from '@runbook/contract'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  rawFetch,
+  runnerClient,
+  unwrap,
+  type RunnerCredential,
+} from '../api/client'
+import { useEventStream } from '../api/sse'
+import type { Phase, RunnerCurrent, RunnerItem, Training } from '../api/types'
+import { TrainingViewer } from '../admin/TrainingPage'
+import {
+  Button,
+  Chip,
+  cx,
+  Empty,
+  ErrorBox,
+  Icon,
+  Loading,
+  Modal,
+  ProgressBar,
+  Tabs,
+  Textarea,
+  useToast,
+  type Tone,
+} from '../components/ui'
 
-export const PHASE_LABEL: Record<Phase, string> = { setup: 'Setup', service: 'Service', shutdown: 'Shutdown' };
+export const PHASE_LABEL: Record<Phase, string> = {
+  setup: 'Setup',
+  service: 'Service',
+  shutdown: 'Shutdown',
+}
 
 /** Chip text and tone for an item's deadline (server computes the minutes). */
-export function dueLabel(item: Pick<RunnerItem, 'dueState' | 'minutesUntilDue' | 'dueOffsetMin' | 'phase'>, done: boolean): { text: string; tone: Tone } {
-  if (done) return { text: 'Done', tone: 'ok' };
-  const m = item.minutesUntilDue;
+export function dueLabel(
+  item: Pick<
+    RunnerItem,
+    'dueState' | 'minutesUntilDue' | 'dueOffsetMin' | 'phase'
+  >,
+  done: boolean,
+): { text: string; tone: Tone } {
+  if (done) return { text: 'Done', tone: 'ok' }
+  const m = item.minutesUntilDue
   switch (item.dueState) {
     case 'overdue':
-      return { text: `Overdue ${Math.abs(m ?? 0)} min`, tone: 'bad' };
+      return { text: `Overdue ${Math.abs(m ?? 0)} min`, tone: 'bad' }
     case 'soon':
-      return { text: m === 0 ? 'Due now' : `Due in ${m} min`, tone: 'warn' };
+      return { text: m === 0 ? 'Due now' : `Due in ${m} min`, tone: 'warn' }
     case 'upcoming':
-      return { text: m !== null && m < 120 ? `Due in ${m} min` : time.formatOffset(item.dueOffsetMin, item.phase), tone: 'idle' };
+      return {
+        text:
+          m !== null && m < 120
+            ? `Due in ${m} min`
+            : time.formatOffset(item.dueOffsetMin, item.phase),
+        tone: 'idle',
+      }
     default:
-      return { text: item.phase === 'shutdown' ? 'After service' : 'No deadline', tone: 'idle' };
+      return {
+        text: item.phase === 'shutdown' ? 'After service' : 'No deadline',
+        tone: 'idle',
+      }
   }
 }
 
 /** "Sunday 9:00 AM · starts in 38 min"; adds the day and time when the name doesn't already say them. */
-export function serviceLine(s: Pick<NonNullable<RunnerCurrent['service']>, 'name' | 'startLocal' | 'status' | 'minutesUntilStart' | 'minutesUntilEnd'>): string {
-  const clock = time.formatClock(s.startLocal);
-  const label = s.name.includes(clock) ? s.name : `${s.name} · ${time.formatDay(s.startLocal)} ${clock}`;
-  if (s.status === 'closed') return `${label} · closed`;
-  if (s.minutesUntilStart > 0) return `${label} · starts ${time.formatRelativeMinutes(s.minutesUntilStart)}`;
-  if (s.minutesUntilEnd > 0) return `${label} · in progress`;
-  return `${label} · ended ${time.formatRelativeMinutes(s.minutesUntilEnd)}`;
+export function serviceLine(
+  s: Pick<
+    NonNullable<RunnerCurrent['service']>,
+    'name' | 'startLocal' | 'status' | 'minutesUntilStart' | 'minutesUntilEnd'
+  >,
+): string {
+  const clock = time.formatClock(s.startLocal)
+  const label = s.name.includes(clock)
+    ? s.name
+    : `${s.name} · ${time.formatDay(s.startLocal)} ${clock}`
+  if (s.status === 'closed') return `${label} · closed`
+  if (s.minutesUntilStart > 0)
+    return `${label} · starts ${time.formatRelativeMinutes(s.minutesUntilStart)}`
+  if (s.minutesUntilEnd > 0) return `${label} · in progress`
+  return `${label} · ended ${time.formatRelativeMinutes(s.minutesUntilEnd)}`
 }
 
 /** First phase that still has unchecked items, so the view opens where the work is. */
 export function pickPhase(data: RunnerCurrent): Phase {
-  const done = (id: string) => !!data.run?.items[id]?.done;
-  return PHASES.find((p) => data.items.some((i) => i.phase === p && !done(i.itemId))) ?? 'setup';
+  const done = (id: string) => !!data.run?.items[id]?.done
+  return (
+    PHASES.find((p) =>
+      data.items.some((i) => i.phase === p && !done(i.itemId)),
+    ) ?? 'setup'
+  )
 }
 
 export function credKey(cred: RunnerCredential) {
-  return cred.kind === 'link' ? `link:${cred.slug}` : cred.kind === 'device' ? `device:${cred.token.slice(0, 12)}` : 'admin';
+  return cred.kind === 'link'
+    ? `link:${cred.slug}`
+    : cred.kind === 'device'
+      ? `device:${cred.token.slice(0, 12)}`
+      : 'admin'
 }
 
 export function RunnerView({
@@ -52,94 +106,123 @@ export function RunnerView({
   header,
   onActivity,
 }: {
-  cred: RunnerCredential;
-  roleId: string;
-  layout: 'station' | 'phone';
+  cred: RunnerCredential
+  roleId: string
+  layout: 'station' | 'phone'
   /** Extra header content (station name, role switcher, preview banner). */
-  header?: ReactNode;
-  onActivity?: () => void;
+  header?: ReactNode
+  onActivity?: () => void
 }) {
-  const client = useMemo(() => runnerClient(cred), [cred]);
-  const qc = useQueryClient();
-  const toast = useToast();
-  const key = useMemo(() => ['runner', credKey(cred), roleId] as const, [cred, roleId]);
+  const client = useMemo(() => runnerClient(cred), [cred])
+  const qc = useQueryClient()
+  const toast = useToast()
+  const key = useMemo(
+    () => ['runner', credKey(cred), roleId] as const,
+    [cred, roleId],
+  )
   const current = useQuery({
     queryKey: key,
-    queryFn: () => unwrap(client.GET('/api/v1/runner/current', { params: { query: { roleId } } })),
+    queryFn: () =>
+      unwrap(
+        client.GET('/api/v1/runner/current', { params: { query: { roleId } } }),
+      ),
     refetchInterval: 30_000,
-  });
+  })
   const conn = useEventStream(
     '/api/v1/runner/events',
     cred,
     (e) => {
-      if ('roleId' in e && e.roleId !== roleId) return;
-      if (e.type === 'station.changed') void qc.invalidateQueries({ queryKey: ['station'] });
-      void qc.invalidateQueries({ queryKey: key });
+      if ('roleId' in e && e.roleId !== roleId) return
+      if (e.type === 'station.changed')
+        void qc.invalidateQueries({ queryKey: ['station'] })
+      void qc.invalidateQueries({ queryKey: key })
     },
     () => void qc.invalidateQueries({ queryKey: key }),
-  );
+  )
 
-  const [phase, setPhase] = useState<Phase | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [reporting, setReporting] = useState<RunnerItem | null>(null);
-  const [viewing, setViewing] = useState<Training | null>(null);
-  const data = current.data;
+  const [phase, setPhase] = useState<Phase | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [reporting, setReporting] = useState<RunnerItem | null>(null)
+  const [viewing, setViewing] = useState<Training | null>(null)
+  const data = current.data
 
   // Open on the phase with work left whenever the role or service changes.
-  const runId = data?.run?.id;
+  const runId = data?.run?.id
   useEffect(() => {
-    setPhase(null);
-    setSelected(null);
-  }, [roleId, runId]);
-  const activePhase = phase ?? (data ? pickPhase(data) : 'setup');
+    setPhase(null)
+    setSelected(null)
+  }, [roleId, runId])
+  const activePhase = phase ?? (data ? pickPhase(data) : 'setup')
 
   const toggle = useMutation({
     mutationFn: ({ item, done }: { item: RunnerItem; done: boolean }) =>
-      unwrap(client.PUT('/api/v1/runner/runs/{runId}/items/{itemId}', { params: { path: { runId: data!.run!.id, itemId: item.itemId } }, body: { done } })),
+      unwrap(
+        client.PUT('/api/v1/runner/runs/{runId}/items/{itemId}', {
+          params: { path: { runId: data!.run!.id, itemId: item.itemId } },
+          body: { done },
+        }),
+      ),
     onMutate: async ({ item, done }) => {
-      await qc.cancelQueries({ queryKey: key });
-      const prev = qc.getQueryData<RunnerCurrent>(key);
+      await qc.cancelQueries({ queryKey: key })
+      const prev = qc.getQueryData<RunnerCurrent>(key)
       if (prev?.run) {
-        const now = new Date().toISOString();
+        const now = new Date().toISOString()
         qc.setQueryData<RunnerCurrent>(key, {
           ...prev,
-          run: { ...prev.run, items: { ...prev.run.items, [item.itemId]: { done, doneAt: done ? now : null, note: prev.run.items[item.itemId]?.note ?? null, updatedAt: now } } },
-        });
+          run: {
+            ...prev.run,
+            items: {
+              ...prev.run.items,
+              [item.itemId]: {
+                done,
+                doneAt: done ? now : null,
+                note: prev.run.items[item.itemId]?.note ?? null,
+                updatedAt: now,
+              },
+            },
+          },
+        })
       }
-      return { prev };
+      return { prev }
     },
     onError: (e, _v, c) => {
-      if (c?.prev) qc.setQueryData(key, c.prev);
-      toast(`Not saved: ${(e as Error).message}`, 'bad');
+      if (c?.prev) qc.setQueryData(key, c.prev)
+      toast(`Not saved: ${(e as Error).message}`, 'bad')
     },
     onSuccess: ({ run }) => {
-      const prev = qc.getQueryData<RunnerCurrent>(key);
-      if (prev) qc.setQueryData<RunnerCurrent>(key, { ...prev, run });
+      const prev = qc.getQueryData<RunnerCurrent>(key)
+      if (prev) qc.setQueryData<RunnerCurrent>(key, { ...prev, run })
     },
-  });
+  })
 
-  if (current.isLoading) return <Loading label="Loading checklist" />;
-  if (current.error) return <ErrorBox error={current.error} />;
-  if (!data) return null;
+  if (current.isLoading) return <Loading label="Loading checklist" />
+  if (current.error) return <ErrorBox error={current.error} />
+  if (!data) return null
 
-  const isDone = (id: string) => !!data.run?.items[id]?.done;
-  const items = data.items.filter((i) => i.phase === activePhase);
-  const readOnly = data.readOnly || !data.run;
-  const sel = data.items.find((i) => i.itemId === selected) ?? null;
-  const progress = data.run?.progress;
-  const trainingFor = (item: RunnerItem) => data.training.filter((t) => item.trainingIds.includes(t.id));
-  const roleTraining = data.training.filter((t) => t.attachments.some((a) => a.roleId === roleId && a.itemId === null));
-  const fetchFile = (id: string) => rawFetch(`/api/v1/runner/files/${id}`, { cred });
+  const isDone = (id: string) => !!data.run?.items[id]?.done
+  const items = data.items.filter((i) => i.phase === activePhase)
+  const readOnly = data.readOnly || !data.run
+  const sel = data.items.find((i) => i.itemId === selected) ?? null
+  const progress = data.run?.progress
+  const trainingFor = (item: RunnerItem) =>
+    data.training.filter((t) => item.trainingIds.includes(t.id))
+  const roleTraining = data.training.filter((t) =>
+    t.attachments.some((a) => a.roleId === roleId && a.itemId === null),
+  )
+  const fetchFile = (id: string) =>
+    rawFetch(`/api/v1/runner/files/${id}`, { cred })
 
   const onToggle = (item: RunnerItem) => {
-    onActivity?.();
-    if (readOnly) return;
-    toggle.mutate({ item, done: !isDone(item.itemId) });
-  };
+    onActivity?.()
+    if (readOnly) return
+    toggle.mutate({ item, done: !isDone(item.itemId) })
+  }
   const onSelect = (item: RunnerItem) => {
-    onActivity?.();
-    setSelected(selected === item.itemId && layout === 'phone' ? null : item.itemId);
-  };
+    onActivity?.()
+    setSelected(
+      selected === item.itemId && layout === 'phone' ? null : item.itemId,
+    )
+  }
 
   const detail = (item: RunnerItem) => (
     <ItemDetail
@@ -150,43 +233,84 @@ export function RunnerView({
       onTraining={setViewing}
       compact={layout === 'phone'}
     />
-  );
+  )
 
   return (
-    <div className={cx('mx-auto flex w-full flex-col gap-4', layout === 'station' ? 'max-w-6xl p-4 sm:p-6' : 'max-w-xl p-4')}>
+    <div
+      className={cx(
+        'mx-auto flex w-full flex-col gap-4',
+        layout === 'station' ? 'max-w-6xl p-4 sm:p-6' : 'max-w-xl p-4',
+      )}
+    >
       {conn === 'offline' && (
-        <div role="status" className="flex items-center gap-2 rounded-xl border border-bad-line bg-bad-bg px-4 py-3 text-sm font-semibold text-bad">
-          <Icon name="wifiOff" size={18} /> Connection lost. Retrying… Checks you make may not save until it’s back.
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-bad-line bg-bad-bg px-4 py-3 text-sm font-semibold text-bad"
+        >
+          <Icon name="wifiOff" size={18} /> Connection lost. Retrying… Checks
+          you make may not save until it’s back.
         </div>
       )}
       <header className="flex flex-wrap items-center gap-4">
-        <div className="grid size-12 shrink-0 place-items-center rounded-xl text-lg font-bold text-bg" style={{ background: data.role.color }}>
+        <div
+          className="grid size-12 shrink-0 place-items-center rounded-xl text-lg font-bold text-bg"
+          style={{ background: data.role.color }}
+        >
           {data.role.name[0]}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className={cx('font-bold tracking-tight', layout === 'station' ? 'text-[26px]' : 'text-[22px]')}>{data.role.name}</h1>
-          <div className="text-sm text-muted">{data.service ? serviceLine(data.service) : 'No service right now'}</div>
+          <h1
+            className={cx(
+              'font-bold tracking-tight',
+              layout === 'station' ? 'text-[26px]' : 'text-[22px]',
+            )}
+          >
+            {data.role.name}
+          </h1>
+          <div className="text-sm text-muted">
+            {data.service ? serviceLine(data.service) : 'No service right now'}
+          </div>
         </div>
         {progress && (
-          <div className={cx('flex flex-col gap-1.5', layout === 'phone' ? 'w-full' : 'min-w-40 items-end')}>
+          <div
+            className={cx(
+              'flex flex-col gap-1.5',
+              layout === 'phone' ? 'w-full' : 'min-w-40 items-end',
+            )}
+          >
             <div className="text-sm text-soft">
-              <span className="text-lg font-bold text-ink">{progress.pct}%</span> · {progress.done} of {progress.total}
+              <span className="text-lg font-bold text-ink">
+                {progress.pct}%
+              </span>{' '}
+              · {progress.done} of {progress.total}
             </div>
-            <ProgressBar pct={progress.pct} tone={progress.pct === 100 ? 'ok' : 'info'} className={layout === 'phone' ? 'w-full' : 'w-40'} />
+            <ProgressBar
+              pct={progress.pct}
+              tone={progress.pct === 100 ? 'ok' : 'info'}
+              className={layout === 'phone' ? 'w-full' : 'w-40'}
+            />
           </div>
         )}
       </header>
       {header}
       {data.readOnly && data.run && (
-        <div className="rounded-xl border border-line bg-raised px-4 py-3 text-sm text-soft">This service is closed. The checklist is read-only.</div>
+        <div className="rounded-xl border border-line bg-raised px-4 py-3 text-sm text-soft">
+          This service is closed. The checklist is read-only.
+        </div>
       )}
 
       {!data.service ? (
         <Empty title="Nothing scheduled right now">
-          The checklist opens {data.items.length ? 'when the next service is close' : 'once a leader publishes it'}. This page updates by itself.
+          The checklist opens{' '}
+          {data.items.length
+            ? 'when the next service is close'
+            : 'once a leader publishes it'}
+          . This page updates by itself.
         </Empty>
       ) : !data.items.length ? (
-        <Empty title="No checklist yet">A leader hasn’t published a checklist for this role.</Empty>
+        <Empty title="No checklist yet">
+          A leader hasn’t published a checklist for this role.
+        </Empty>
       ) : (
         <>
           <Tabs
@@ -194,18 +318,33 @@ export function RunnerView({
             size={layout === 'station' ? 'lg' : 'md'}
             value={activePhase}
             onChange={(p) => {
-              onActivity?.();
-              setPhase(p);
-              setSelected(null);
+              onActivity?.()
+              setPhase(p)
+              setSelected(null)
             }}
             options={PHASES.map((p) => {
-              const list = data.items.filter((i) => i.phase === p);
-              return { value: p, label: `${PHASE_LABEL[p]} ${list.filter((i) => isDone(i.itemId)).length}/${list.length}` };
+              const list = data.items.filter((i) => i.phase === p)
+              return {
+                value: p,
+                label: `${PHASE_LABEL[p]} ${list.filter((i) => isDone(i.itemId)).length}/${list.length}`,
+              }
             })}
           />
-          <div className={cx(layout === 'station' && 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]')}>
-            <ul className="flex flex-col gap-2.5" aria-label={`${PHASE_LABEL[activePhase]} steps`}>
-              {items.length === 0 && <li className="rounded-xl border border-line bg-card p-5 text-sm text-muted">Nothing in {PHASE_LABEL[activePhase]}.</li>}
+          <div
+            className={cx(
+              layout === 'station' &&
+                'grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]',
+            )}
+          >
+            <ul
+              className="flex flex-col gap-2.5"
+              aria-label={`${PHASE_LABEL[activePhase]} steps`}
+            >
+              {items.length === 0 && (
+                <li className="rounded-xl border border-line bg-card p-5 text-sm text-muted">
+                  Nothing in {PHASE_LABEL[activePhase]}.
+                </li>
+              )}
               {items.map((item) => (
                 <li key={item.itemId}>
                   <ItemRow
@@ -217,7 +356,9 @@ export function RunnerView({
                     onToggle={() => onToggle(item)}
                     onSelect={() => onSelect(item)}
                   />
-                  {layout === 'phone' && selected === item.itemId && <div className="mt-2">{detail(item)}</div>}
+                  {layout === 'phone' && selected === item.itemId && (
+                    <div className="mt-2">{detail(item)}</div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -226,27 +367,49 @@ export function RunnerView({
                 {sel ? (
                   detail(sel)
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">Tap a step’s name to see its details, tips and training, or to report a problem.</div>
+                  <div className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
+                    Tap a step’s name to see its details, tips and training, or
+                    to report a problem.
+                  </div>
                 )}
               </aside>
             )}
           </div>
           {roleTraining.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-soft">Training for {data.role.name}</h2>
+              <h2 className="text-sm font-semibold text-soft">
+                Training for {data.role.name}
+              </h2>
               <div className="flex flex-wrap gap-2">
                 {roleTraining.map((t) => (
-                  <TrainingButton key={t.id} training={t} onOpen={() => setViewing(t)} />
+                  <TrainingButton
+                    key={t.id}
+                    training={t}
+                    onOpen={() => setViewing(t)}
+                  />
                 ))}
               </div>
             </section>
           )}
         </>
       )}
-      {reporting && data.run && <ReportSheet item={reporting} runId={data.run.id} cred={cred} onClose={() => setReporting(null)} />}
-      {viewing && <TrainingViewer training={viewing} onClose={() => setViewing(null)} fetchFile={fetchFile} />}
+      {reporting && data.run && (
+        <ReportSheet
+          item={reporting}
+          runId={data.run.id}
+          cred={cred}
+          onClose={() => setReporting(null)}
+        />
+      )}
+      {viewing && (
+        <TrainingViewer
+          training={viewing}
+          onClose={() => setViewing(null)}
+          fetchFile={fetchFile}
+        />
+      )}
     </div>
-  );
+  )
 }
 
 function ItemRow({
@@ -258,17 +421,22 @@ function ItemRow({
   onToggle,
   onSelect,
 }: {
-  item: RunnerItem;
-  done: boolean;
-  selected: boolean;
-  readOnly: boolean;
-  large: boolean;
-  onToggle: () => void;
-  onSelect: () => void;
+  item: RunnerItem
+  done: boolean
+  selected: boolean
+  readOnly: boolean
+  large: boolean
+  onToggle: () => void
+  onSelect: () => void
 }) {
-  const due = dueLabel(item, done);
+  const due = dueLabel(item, done)
   return (
-    <div className={cx('flex items-stretch rounded-2xl border bg-card transition-colors', selected ? 'border-accent bg-raised' : 'border-line')}>
+    <div
+      className={cx(
+        'flex items-stretch rounded-2xl border bg-card transition-colors',
+        selected ? 'border-accent bg-raised' : 'border-line',
+      )}
+    >
       <button
         type="button"
         role="checkbox"
@@ -276,17 +444,44 @@ function ItemRow({
         aria-label={item.title}
         disabled={readOnly}
         onClick={onToggle}
-        className={cx('grid shrink-0 place-items-center disabled:cursor-not-allowed', large ? 'w-20' : 'w-16')}
+        className={cx(
+          'grid shrink-0 place-items-center disabled:cursor-not-allowed',
+          large ? 'w-20' : 'w-16',
+        )}
       >
-        <span className={cx('grid place-items-center rounded-[10px] border-2 transition-colors', large ? 'size-10' : 'size-8', done ? 'border-ok bg-ok text-bg' : 'border-dim')}>
+        <span
+          className={cx(
+            'grid place-items-center rounded-[10px] border-2 transition-colors',
+            large ? 'size-10' : 'size-8',
+            done ? 'border-ok bg-ok text-bg' : 'border-dim',
+          )}
+        >
           {done && <Icon name="check" size={large ? 26 : 20} strokeWidth={3} />}
         </span>
       </button>
-      <button type="button" onClick={onSelect} aria-expanded={selected} className={cx('flex min-w-0 flex-1 flex-col items-start gap-1.5 py-3.5 pr-4 text-left', large ? 'min-h-20' : 'min-h-16')}>
-        <span className={cx('font-semibold', large ? 'text-lg' : 'text-base', done ? 'text-muted line-through' : 'text-ink')}>{item.title}</span>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-expanded={selected}
+        className={cx(
+          'flex min-w-0 flex-1 flex-col items-start gap-1.5 py-3.5 pr-4 text-left',
+          large ? 'min-h-20' : 'min-h-16',
+        )}
+      >
+        <span
+          className={cx(
+            'font-semibold',
+            large ? 'text-lg' : 'text-base',
+            done ? 'text-muted line-through' : 'text-ink',
+          )}
+        >
+          {item.title}
+        </span>
         <span className="flex flex-wrap items-center gap-2">
           <Chip tone={due.tone}>{due.text}</Chip>
-          {item.required && !done && <span className="text-xs font-semibold text-soft">Required</span>}
+          {item.required && !done && (
+            <span className="text-xs font-semibold text-soft">Required</span>
+          )}
           {item.tips.length > 0 && !done && (
             <span className="text-xs font-semibold text-warn">
               {item.tips.length} tip{item.tips.length > 1 ? 's' : ''}
@@ -295,20 +490,41 @@ function ItemRow({
         </span>
       </button>
     </div>
-  );
+  )
 }
 
-function TrainingButton({ training, onOpen }: { training: Training; onOpen: () => void }) {
-  const icon = training.type === 'video' ? 'video' : training.type === 'file' ? 'file' : 'guide';
+function TrainingButton({
+  training,
+  onOpen,
+}: {
+  training: Training
+  onOpen: () => void
+}) {
+  const icon =
+    training.type === 'video'
+      ? 'video'
+      : training.type === 'file'
+        ? 'file'
+        : 'guide'
   return (
-    <button type="button" onClick={onOpen} className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-raised px-4 text-left text-sm font-semibold hover:bg-hover">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-raised px-4 text-left text-sm font-semibold hover:bg-hover"
+    >
       <Icon name={icon} size={18} className="text-accent-2" />
       <span>
         Training: {training.title}
-        <span className="block text-xs font-normal text-muted">{training.type === 'video' ? 'Video' : training.type === 'file' ? (training.fileName ?? 'File') : 'Guide'}</span>
+        <span className="block text-xs font-normal text-muted">
+          {training.type === 'video'
+            ? 'Video'
+            : training.type === 'file'
+              ? (training.fileName ?? 'File')
+              : 'Guide'}
+        </span>
       </span>
     </button>
-  );
+  )
 }
 
 function ItemDetail({
@@ -319,20 +535,38 @@ function ItemDetail({
   onTraining,
   compact,
 }: {
-  item: RunnerItem;
-  training: Training[];
-  canReport: boolean;
-  onReport: () => void;
-  onTraining: (t: Training) => void;
-  compact: boolean;
+  item: RunnerItem
+  training: Training[]
+  canReport: boolean
+  onReport: () => void
+  onTraining: (t: Training) => void
+  compact: boolean
 }) {
   return (
-    <div className={cx('flex flex-col gap-3.5 rounded-2xl border border-line bg-card', compact ? 'p-4' : 'p-5')}>
-      {!compact && <div className="text-xs font-semibold tracking-wider text-muted uppercase">Selected step</div>}
+    <div
+      className={cx(
+        'flex flex-col gap-3.5 rounded-2xl border border-line bg-card',
+        compact ? 'p-4' : 'p-5',
+      )}
+    >
+      {!compact && (
+        <div className="text-xs font-semibold tracking-wider text-muted uppercase">
+          Selected step
+        </div>
+      )}
       {!compact && <div className="text-lg font-semibold">{item.title}</div>}
-      {item.details ? <p className="text-sm leading-relaxed whitespace-pre-wrap text-soft">{item.details}</p> : !compact && <p className="text-sm text-muted">No extra details.</p>}
+      {item.details ? (
+        <p className="text-sm leading-relaxed whitespace-pre-wrap text-soft">
+          {item.details}
+        </p>
+      ) : (
+        !compact && <p className="text-sm text-muted">No extra details.</p>
+      )}
       {item.tips.map((t) => (
-        <div key={t.id} className="rounded-xl border border-warn/30 bg-warn-bg px-4 py-3 text-sm leading-relaxed text-warn">
+        <div
+          key={t.id}
+          className="rounded-xl border border-warn/30 bg-warn-bg px-4 py-3 text-sm leading-relaxed text-warn"
+        >
           <strong>Tip:</strong> {t.text}
         </div>
       ))}
@@ -345,37 +579,51 @@ function ItemDetail({
         </Button>
       )}
     </div>
-  );
+  )
 }
 
-function ReportSheet({ item, runId, cred, onClose }: { item: RunnerItem; runId: string; cred: RunnerCredential; onClose: () => void }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const [text, setText] = useState('');
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+function ReportSheet({
+  item,
+  runId,
+  cred,
+  onClose,
+}: {
+  item: RunnerItem
+  runId: string
+  cred: RunnerCredential
+  onClose: () => void
+}) {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [text, setText] = useState('')
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (!photo) return setPreview(null);
-    const u = URL.createObjectURL(photo);
-    setPreview(u);
-    return () => URL.revokeObjectURL(u);
-  }, [photo]);
+    if (!photo) return setPreview(null)
+    const u = URL.createObjectURL(photo)
+    setPreview(u)
+    return () => URL.revokeObjectURL(u)
+  }, [photo])
   const send = useMutation({
     mutationFn: async () => {
-      const fd = new FormData();
-      fd.set('runId', runId);
-      fd.set('itemId', item.itemId);
-      fd.set('text', text.trim());
-      if (photo) fd.set('photo', photo, photo.name || 'photo.jpg');
-      await rawFetch('/api/v1/runner/reports', { method: 'POST', body: fd, cred });
+      const fd = new FormData()
+      fd.set('runId', runId)
+      fd.set('itemId', item.itemId)
+      fd.set('text', text.trim())
+      if (photo) fd.set('photo', photo, photo.name || 'photo.jpg')
+      await rawFetch('/api/v1/runner/reports', {
+        method: 'POST',
+        body: fd,
+        cred,
+      })
     },
     onSuccess: () => {
-      toast('Report sent. A leader will see it right away.');
-      void qc.invalidateQueries({ queryKey: ['runner'] });
-      onClose();
+      toast('Report sent. A leader will see it right away.')
+      void qc.invalidateQueries({ queryKey: ['runner'] })
+      onClose()
     },
-  });
+  })
   return (
     <Modal
       open
@@ -384,39 +632,69 @@ function ReportSheet({ item, runId, cred, onClose }: { item: RunnerItem; runId: 
       title={
         <span>
           Report a problem
-          <span className="block text-sm font-normal text-muted">{item.title}</span>
+          <span className="block text-sm font-normal text-muted">
+            {item.title}
+          </span>
         </span>
       }
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={!text.trim() && !photo} busy={send.isPending} onClick={() => send.mutate()}>
+          <Button
+            variant="primary"
+            disabled={!text.trim() && !photo}
+            busy={send.isPending}
+            onClick={() => send.mutate()}
+          >
             Send report
           </Button>
         </>
       }
     >
       <label className="flex flex-col gap-1.5">
-        <span className="text-[13px] font-medium text-soft">What happened?</span>
-        <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="Describe the problem" autoFocus />
+        <span className="text-[13px] font-medium text-soft">
+          What happened?
+        </span>
+        <Textarea
+          rows={4}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Describe the problem"
+          autoFocus
+        />
       </label>
       <div className="flex flex-col gap-2">
         <span className="text-[13px] font-medium text-soft">Photo</span>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} aria-label="Photo" />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+          aria-label="Photo"
+        />
         {preview ? (
           <div className="flex items-center gap-3">
-            <img src={preview} alt="Photo to send" className="size-20 rounded-lg object-cover" />
+            <img
+              src={preview}
+              alt="Photo to send"
+              className="size-20 rounded-lg object-cover"
+            />
             <Button size="sm" onClick={() => setPhoto(null)}>
               Remove
             </Button>
           </div>
         ) : (
-          <Button onClick={() => fileRef.current?.click()} className="self-start">
+          <Button
+            onClick={() => fileRef.current?.click()}
+            className="self-start"
+          >
             <Icon name="camera" size={18} /> Take photo
           </Button>
         )}
       </div>
       <ErrorBox error={send.error} />
     </Modal>
-  );
+  )
 }

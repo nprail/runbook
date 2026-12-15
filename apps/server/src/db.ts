@@ -1,216 +1,220 @@
-import { MongoClient, type Collection, type Db, type ObjectId } from 'mongodb';
-import type { Phase, Settings } from '@runbook/contract';
+import { MongoClient, type Collection, type Db, type ObjectId } from 'mongodb'
+import type { Phase, Settings } from '@runbook/contract'
 
 interface Base {
-  _id: ObjectId;
-  campusId: ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
+  _id: ObjectId
+  campusId: ObjectId
+  createdAt: Date
+  updatedAt: Date
 }
 
 export interface UserDoc extends Base {
-  name: string;
-  email: string;
-  passwordHash: string;
-  mustChangePassword: boolean;
-  disabledAt: Date | null;
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword: boolean
+  disabledAt: Date | null
 }
 
 export interface SessionDoc {
-  _id: ObjectId;
-  tokenHash: string;
-  userId: ObjectId;
-  csrfToken: string;
-  createdAt: Date;
-  expiresAt: Date;
+  _id: ObjectId
+  tokenHash: string
+  userId: ObjectId
+  csrfToken: string
+  createdAt: Date
+  expiresAt: Date
 }
 
 export interface CampusDoc {
-  _id: ObjectId;
-  name: string;
-  createdAt: Date;
+  _id: ObjectId
+  name: string
+  createdAt: Date
 }
 
 export interface SettingsDoc extends Base, Settings {}
 
 export interface RoleDoc extends Base {
-  name: string;
-  slug: string;
-  color: string;
-  icon: string;
-  order: number;
-  archived: boolean;
-  activeTemplateVersion: number | null;
+  name: string
+  slug: string
+  color: string
+  icon: string
+  order: number
+  archived: boolean
+  activeTemplateVersion: number | null
 }
 
 export interface TemplateItemDoc {
-  itemId: string;
-  phase: Phase;
-  order: number;
-  title: string;
-  details: string | null;
-  required: boolean;
-  dueOffsetMin: number | null;
+  itemId: string
+  phase: Phase
+  order: number
+  title: string
+  details: string | null
+  required: boolean
+  dueOffsetMin: number | null
 }
 
 export interface TemplateDoc extends Base {
-  roleId: ObjectId;
-  version: number;
-  publishedAt: Date | null;
-  items: TemplateItemDoc[];
+  roleId: ObjectId
+  version: number
+  publishedAt: Date | null
+  items: TemplateItemDoc[]
 }
 
 export interface TipDoc extends Base {
-  roleId: ObjectId;
-  itemId: string;
-  text: string;
-  sourceReportId: ObjectId | null;
-  archived: boolean;
+  roleId: ObjectId
+  itemId: string
+  text: string
+  sourceReportId: ObjectId | null
+  archived: boolean
 }
 
-export type ServiceStatus = 'upcoming' | 'live' | 'closed';
+export type ServiceStatus = 'upcoming' | 'live' | 'closed'
 export interface ServiceDoc extends Base {
-  name: string;
-  startLocal: string;
-  endLocal: string | null;
-  scheduleRuleId: ObjectId | null;
-  status: ServiceStatus;
+  name: string
+  startLocal: string
+  endLocal: string | null
+  scheduleRuleId: ObjectId | null
+  status: ServiceStatus
   /** Set when an admin closed it by hand, so the scheduler does not flip it back. */
-  closedAt: Date | null;
-  reopenUntil: Date | null;
+  closedAt: Date | null
+  reopenUntil: Date | null
 }
 
 export interface RunItemStateDoc {
-  done: boolean;
-  doneAt: Date | null;
-  note: string | null;
-  updatedAt: Date;
-  deviceId: ObjectId | null;
+  done: boolean
+  doneAt: Date | null
+  note: string | null
+  updatedAt: Date
+  deviceId: ObjectId | null
 }
 
 export interface RunDoc extends Base {
-  serviceId: ObjectId;
-  roleId: ObjectId;
-  templateVersion: number;
-  items: Record<string, RunItemStateDoc>;
-  firstActivityAt: Date | null;
-  lastActivityAt: Date | null;
-  completedAt: Date | null;
-  closedAt: Date | null;
-  reopenedAt: Date | null;
-  reopenedBy: ObjectId | null;
+  serviceId: ObjectId
+  roleId: ObjectId
+  templateVersion: number
+  items: Record<string, RunItemStateDoc>
+  firstActivityAt: Date | null
+  lastActivityAt: Date | null
+  completedAt: Date | null
+  closedAt: Date | null
+  reopenedAt: Date | null
+  reopenedBy: ObjectId | null
 }
 
 export interface ReportDoc extends Base {
-  serviceId: ObjectId;
-  runId: ObjectId;
-  roleId: ObjectId;
-  itemId: string;
-  text: string | null;
-  photoFileIds: ObjectId[];
-  status: 'open' | 'acknowledged' | 'resolved';
-  resolvedAt: Date | null;
-  resolution: string | null;
-  tipId: ObjectId | null;
-  source: { kind: 'device' | 'link' | 'admin'; id: ObjectId | null };
+  serviceId: ObjectId
+  runId: ObjectId
+  roleId: ObjectId
+  itemId: string
+  text: string | null
+  photoFileIds: ObjectId[]
+  status: 'open' | 'acknowledged' | 'resolved'
+  resolvedAt: Date | null
+  resolution: string | null
+  tipId: ObjectId | null
+  source: { kind: 'device' | 'link' | 'admin'; id: ObjectId | null }
 }
 
 export interface TrainingDoc extends Base {
-  type: 'video' | 'file' | 'markdown';
-  title: string;
-  url: string | null;
-  fileId: ObjectId | null;
-  body: string | null;
-  attachments: { roleId: ObjectId; itemId: string | null }[];
+  type: 'video' | 'file' | 'markdown'
+  title: string
+  url: string | null
+  fileId: ObjectId | null
+  body: string | null
+  attachments: { roleId: ObjectId; itemId: string | null }[]
 }
 
 export interface DeviceDoc extends Base {
-  name: string;
-  roleIds: ObjectId[];
-  lastRoleId: ObjectId | null;
-  tokenHash: string;
-  pairedAt: Date;
-  lastSeenAt: Date | null;
-  revokedAt: Date | null;
+  name: string
+  roleIds: ObjectId[]
+  lastRoleId: ObjectId | null
+  tokenHash: string
+  pairedAt: Date
+  lastSeenAt: Date | null
+  revokedAt: Date | null
 }
 
 export interface PairingCodeDoc {
-  _id: ObjectId;
-  campusId: ObjectId;
-  pairingCodeHash: string;
-  roleIds: ObjectId[];
-  name: string | null;
-  createdAt: Date;
-  expiresAt: Date;
+  _id: ObjectId
+  campusId: ObjectId
+  pairingCodeHash: string
+  roleIds: ObjectId[]
+  name: string | null
+  createdAt: Date
+  expiresAt: Date
 }
 
 export interface RoleLinkDoc extends Base {
-  roleId: ObjectId;
-  slug: string;
-  revokedAt: Date | null;
-  uploadBytesUsed: number;
+  roleId: ObjectId
+  slug: string
+  revokedAt: Date | null
+  uploadBytesUsed: number
 }
 
 export interface ScheduleRuleDoc extends Base {
-  name: string;
-  weekday: number;
-  startTime: string;
-  durationMin: number | null;
-  daysAhead: number;
-  active: boolean;
+  name: string
+  weekday: number
+  startTime: string
+  durationMin: number | null
+  daysAhead: number
+  active: boolean
 }
 
 export interface FileDoc extends Base {
-  name: string;
-  mime: string;
-  size: number;
-  kind: 'photo' | 'training';
-  path: string;
+  name: string
+  mime: string
+  size: number
+  kind: 'photo' | 'training'
+  path: string
   /** Roles allowed to read the file from runner credentials (training files). */
-  roleScope: ObjectId[] | 'all' | null;
+  roleScope: ObjectId[] | 'all' | null
 }
 
 export interface AuditDoc {
-  _id: ObjectId;
-  campusId: ObjectId;
-  at: Date;
-  actor: { kind: 'user' | 'device' | 'link' | 'system' | 'cli'; id: ObjectId | null; label: string };
-  action: string;
-  target: { kind: string; id: ObjectId | null };
-  data: Record<string, unknown>;
+  _id: ObjectId
+  campusId: ObjectId
+  at: Date
+  actor: {
+    kind: 'user' | 'device' | 'link' | 'system' | 'cli'
+    id: ObjectId | null
+    label: string
+  }
+  action: string
+  target: { kind: string; id: ObjectId | null }
+  data: Record<string, unknown>
 }
 
 export interface Collections {
-  campuses: Collection<CampusDoc>;
-  settings: Collection<SettingsDoc>;
-  users: Collection<UserDoc>;
-  sessions: Collection<SessionDoc>;
-  roles: Collection<RoleDoc>;
-  checklistTemplates: Collection<TemplateDoc>;
-  tips: Collection<TipDoc>;
-  services: Collection<ServiceDoc>;
-  runs: Collection<RunDoc>;
-  reports: Collection<ReportDoc>;
-  training: Collection<TrainingDoc>;
-  devices: Collection<DeviceDoc>;
-  pairingCodes: Collection<PairingCodeDoc>;
-  roleLinks: Collection<RoleLinkDoc>;
-  scheduleRules: Collection<ScheduleRuleDoc>;
-  files: Collection<FileDoc>;
-  auditLog: Collection<AuditDoc>;
+  campuses: Collection<CampusDoc>
+  settings: Collection<SettingsDoc>
+  users: Collection<UserDoc>
+  sessions: Collection<SessionDoc>
+  roles: Collection<RoleDoc>
+  checklistTemplates: Collection<TemplateDoc>
+  tips: Collection<TipDoc>
+  services: Collection<ServiceDoc>
+  runs: Collection<RunDoc>
+  reports: Collection<ReportDoc>
+  training: Collection<TrainingDoc>
+  devices: Collection<DeviceDoc>
+  pairingCodes: Collection<PairingCodeDoc>
+  roleLinks: Collection<RoleLinkDoc>
+  scheduleRules: Collection<ScheduleRuleDoc>
+  files: Collection<FileDoc>
+  auditLog: Collection<AuditDoc>
 }
 
 export interface Database {
-  client: MongoClient;
-  db: Db;
-  c: Collections;
+  client: MongoClient
+  db: Db
+  c: Collections
 }
 
 export async function connect(url: string): Promise<Database> {
-  const client = new MongoClient(url, { ignoreUndefined: true });
-  await client.connect();
-  const db = client.db();
-  return { client, db, c: collections(db) };
+  const client = new MongoClient(url, { ignoreUndefined: true })
+  await client.connect()
+  const db = client.db()
+  return { client, db, c: collections(db) }
 }
 
 export function collections(db: Db): Collections {
@@ -232,7 +236,7 @@ export function collections(db: Db): Collections {
     scheduleRules: db.collection('scheduleRules'),
     files: db.collection('files'),
     auditLog: db.collection('auditLog'),
-  };
+  }
 }
 
 export async function ensureIndexes(c: Collections): Promise<void> {
@@ -241,7 +245,10 @@ export async function ensureIndexes(c: Collections): Promise<void> {
     c.sessions.createIndex({ tokenHash: 1 }, { unique: true }),
     c.sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     c.roles.createIndex({ campusId: 1, order: 1 }),
-    c.checklistTemplates.createIndex({ roleId: 1, version: 1 }, { unique: true }),
+    c.checklistTemplates.createIndex(
+      { roleId: 1, version: 1 },
+      { unique: true },
+    ),
     c.tips.createIndex({ roleId: 1, itemId: 1 }),
     c.services.createIndex({ campusId: 1, startLocal: 1 }),
     c.services.createIndex({ scheduleRuleId: 1, startLocal: 1 }),
@@ -253,5 +260,5 @@ export async function ensureIndexes(c: Collections): Promise<void> {
     c.pairingCodes.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     c.roleLinks.createIndex({ slug: 1 }, { unique: true }),
     c.auditLog.createIndex({ at: -1 }),
-  ]);
+  ])
 }

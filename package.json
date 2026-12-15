@@ -3,26 +3,43 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=26"
+    "node": ">=26",
+    "npm": ">=11"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "pnpm -r --parallel --filter @runbook/server --filter @runbook/web dev",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
+    "dev": "npm run dev -w @runbook/server & npm run dev -w @runbook/web & wait",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "test": "pnpm -r test",
-    "test:e2e": "pnpm --filter @runbook/web test:e2e",
-    "gen:api": "pnpm --filter @runbook/server gen:openapi && pnpm --filter @runbook/web gen:api"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @runbook/web",
+    "gen:api": "npm run gen:openapi -w @runbook/server && npm run gen:api -w @runbook/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@runbook/config": "workspace:*",
+    "@runbook/config": "*",
     "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "mongodb-memory-server@12.0.0": true
   }
 }

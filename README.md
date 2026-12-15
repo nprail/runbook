@@ -4,8 +4,8 @@ Open-source, self-hosted checklists for church media and production teams. Every
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
-| Station (iPad or any browser) | Phone role page |
-| --- | --- |
+| Station (iPad or any browser)               | Phone role page                                                   |
+| ------------------------------------------- | ----------------------------------------------------------------- |
 | ![Station](docs/screenshots/12-station.png) | <img src="docs/screenshots/10-phone.png" width="300" alt="Phone"> |
 
 ## Features
@@ -32,12 +32,12 @@ Open http://localhost:3000 and finish the setup wizard (church name, time zone, 
 
 Environment variables (everything else is in Settings):
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `MONGO_URL` | `mongodb://127.0.0.1:27017/runbook` | MongoDB connection string |
-| `DATA_DIR` | `/data` | Uploaded files and generated secrets (mount a volume) |
-| `PORT` | `3000` | HTTP port |
-| `HOST` | `0.0.0.0` | Bind address |
+| Variable    | Default                             | Purpose                                               |
+| ----------- | ----------------------------------- | ----------------------------------------------------- |
+| `MONGO_URL` | `mongodb://127.0.0.1:27017/runbook` | MongoDB connection string                             |
+| `DATA_DIR`  | `/data`                             | Uploaded files and generated secrets (mount a volume) |
+| `PORT`      | `3000`                              | HTTP port                                             |
+| `HOST`      | `0.0.0.0`                           | Bind address                                          |
 
 Put it behind HTTPS (Caddy, Traefik, nginx) for anything beyond a local network, and set **Settings → Public address** to the URL people use so role links and QR codes are right.
 
@@ -55,10 +55,10 @@ docker compose exec runbook node cli seed-demo
 
 ## Development
 
-Requirements: Node.js 26 and pnpm 12. MongoDB is only needed for `pnpm dev`; tests use an in-memory MongoDB.
+Requirements: Node.js 26 and npm 11. MongoDB is only needed for `npm run dev`; tests use an in-memory MongoDB.
 
 ```bash
-pnpm install
+npm install
 ```
 
 ```bash
@@ -66,18 +66,19 @@ docker run -d --name runbook-mongo -p 27017:27017 mongo:8
 ```
 
 ```bash
-DATA_DIR=.data pnpm dev
+DATA_DIR=.data npm run dev
 ```
 
 The API runs on http://localhost:3000 and the web app on http://localhost:5173 (proxying `/api`).
 
-| Command | What it does |
-| --- | --- |
-| `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript across the workspace |
-| `pnpm test` | Unit and API tests (Vitest; server tests use mongodb-memory-server) |
-| `pnpm build` | Builds the server bundle and the web app |
-| `pnpm test:e2e` | Playwright tests against the built app; screenshots land in `apps/web/e2e/screenshots` |
-| `pnpm gen:api` | Regenerates `openapi.json` from the Zod schemas and the web client types |
+| Command                                   | What it does                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| `npm run lint` / `npm run typecheck`      | ESLint and TypeScript across the workspace                                             |
+| `npm run format` / `npm run format:check` | Format with Prettier, or check formatting (CI runs the check)                          |
+| `npm test`                                | Unit and API tests (Vitest; server tests use mongodb-memory-server)                    |
+| `npm run build`                           | Builds the server bundle and the web app                                               |
+| `npm run test:e2e`                        | Playwright tests against the built app; screenshots land in `apps/web/e2e/screenshots` |
+| `npm run gen:api`                         | Regenerates `openapi.json` from the Zod schemas and the web client types               |
 
 ### Layout
 

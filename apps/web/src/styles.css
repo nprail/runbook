@@ -23,7 +23,8 @@
   --color-bad: #ff9a9a;
   --color-bad-bg: #301818;
   --color-bad-line: #5a3a3a;
-  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @layer base {
@@ -53,8 +54,12 @@
   font-weight: 700;
   margin: 0.8em 0 0.4em;
 }
-.prose-guide h1 { font-size: 1.25rem; }
-.prose-guide h2 { font-size: 1.1rem; }
+.prose-guide h1 {
+  font-size: 1.25rem;
+}
+.prose-guide h2 {
+  font-size: 1.1rem;
+}
 .prose-guide p,
 .prose-guide ul,
 .prose-guide ol {
@@ -62,12 +67,30 @@
   line-height: 1.55;
   color: var(--color-soft);
 }
-.prose-guide ul { list-style: disc; padding-left: 1.25rem; }
-.prose-guide ol { list-style: decimal; padding-left: 1.25rem; }
-.prose-guide a { color: var(--color-accent-2); text-decoration: underline; }
-.prose-guide code { background: var(--color-raised); padding: 0 4px; border-radius: 4px; }
+.prose-guide ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-guide ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-guide a {
+  color: var(--color-accent-2);
+  text-decoration: underline;
+}
+.prose-guide code {
+  background: var(--color-raised);
+  padding: 0 4px;
+  border-radius: 4px;
+}
 
 @media print {
-  body { background: white; color: black; }
-  .no-print { display: none !important; }
+  body {
+    background: white;
+    color: black;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

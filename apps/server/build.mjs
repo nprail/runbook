@@ -1,9 +1,13 @@
-import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { build } from 'esbuild'
+import { readFileSync } from 'node:fs'
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const pkg = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+)
 // Bundle workspace packages (TypeScript source); keep npm dependencies external.
-const external = Object.keys(pkg.dependencies).filter((d) => !d.startsWith('@runbook/'));
+const external = Object.keys(pkg.dependencies).filter(
+  (d) => !d.startsWith('@runbook/'),
+)
 
 await build({
   entryPoints: { index: 'src/index.ts', cli: 'src/cli.ts' },
@@ -15,4 +19,4 @@ await build({
   sourcemap: true,
   external,
   logLevel: 'info',
-});
+})
