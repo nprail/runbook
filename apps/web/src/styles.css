@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --color-bg: #0e1116;
+  --color-side: #12161c;
+  --color-card: #161b22;
+  --color-line: #2a313c;
+  --color-raised: #1e242d;
+  --color-active: #232b38;
+  --color-hover: #262d38;
+  --color-ink: #e6eaf0;
+  --color-muted: #9aa4b2;
+  --color-soft: #b3bbc7;
+  --color-dim: #5b6573;
+  --color-accent: #7aa2ff;
+  --color-accent-2: #8fb4ff;
+  --color-info-bg: #1a2438;
+  --color-ok: #6ee7a8;
+  --color-ok-bg: #12281d;
+  --color-warn: #f6c066;
+  --color-warn-bg: #2d2412;
+  --color-bad: #ff9a9a;
+  --color-bad-bg: #301818;
+  --color-bad-line: #5a3a3a;
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input,
+  textarea,
+  select {
+    color-scheme: dark;
+  }
+}
+
+.prose-guide h1,
+.prose-guide h2,
+.prose-guide h3 {
+  font-weight: 700;
+  margin: 0.8em 0 0.4em;
+}
+.prose-guide h1 { font-size: 1.25rem; }
+.prose-guide h2 { font-size: 1.1rem; }
+.prose-guide p,
+.prose-guide ul,
+.prose-guide ol {
+  margin: 0.5em 0;
+  line-height: 1.55;
+  color: var(--color-soft);
+}
+.prose-guide ul { list-style: disc; padding-left: 1.25rem; }
+.prose-guide ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-guide a { color: var(--color-accent-2); text-decoration: underline; }
+.prose-guide code { background: var(--color-raised); padding: 0 4px; border-radius: 4px; }
+
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none !important; }
+}
