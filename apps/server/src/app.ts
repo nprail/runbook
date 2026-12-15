@@ -31,6 +31,8 @@ import { dashboardRoutes } from './routes/dashboard.ts'
 import { deviceRoutes } from './routes/devices.ts'
 import { exportRoutes } from './routes/export.ts'
 import { fileRoutes } from './routes/files.ts'
+import { helpRoutes } from './routes/help.ts'
+import { pushRoutes } from './routes/push.ts'
 import { reportRoutes } from './routes/reports.ts'
 import { roleRoutes } from './routes/roles.ts'
 import { runnerRoutes } from './routes/runner.ts'
@@ -220,6 +222,8 @@ export async function buildApp(opts: BuildOptions): Promise<Api> {
       serviceRoutes(a, ctx)
       dashboardRoutes(a, ctx)
       reportRoutes(a, ctx)
+      helpRoutes(a, ctx)
+      pushRoutes(a, ctx)
       tipRoutes(a, ctx)
       trainingRoutes(a, ctx)
       fileRoutes(a, ctx)

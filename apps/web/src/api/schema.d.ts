@@ -1061,6 +1061,17 @@ export interface paths {
                                 reopenUntil: string | null;
                                 /** Format: date-time */
                                 createdAt: string;
+                                extraSteps: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                    roleId: string;
+                                }[];
                             }[];
                         };
                     };
@@ -1111,6 +1122,17 @@ export interface paths {
                             reopenUntil: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
                         };
                     };
                 };
@@ -1205,11 +1227,102 @@ export interface paths {
                             reopenUntil: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
                         };
                     };
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/v1/services/{id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a service's one-off steps (extra steps for this service only, per role) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        steps: {
+                            itemId?: string;
+                            /** @enum {string} */
+                            phase: "setup" | "service" | "shutdown";
+                            order?: number;
+                            title: string;
+                            details?: string | null;
+                            required: boolean;
+                            dueOffsetMin?: number | null;
+                            roleId: string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            startLocal: string;
+                            endLocal: string | null;
+                            scheduleRuleId: string | null;
+                            /** @enum {string} */
+                            status: "upcoming" | "live" | "closed";
+                            reopenUntil: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/services/{id}/close": {
@@ -1254,6 +1367,17 @@ export interface paths {
                             reopenUntil: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
                         };
                     };
                 };
@@ -1307,6 +1431,17 @@ export interface paths {
                             reopenUntil: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
                         };
                     };
                 };
@@ -1360,6 +1495,17 @@ export interface paths {
                             reopenUntil: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            extraSteps: {
+                                itemId: string;
+                                /** @enum {string} */
+                                phase: "setup" | "service" | "shutdown";
+                                order: number;
+                                title: string;
+                                details: string | null;
+                                required: boolean;
+                                dueOffsetMin: number | null;
+                                roleId: string;
+                            }[];
                         };
                     };
                 };
@@ -1585,6 +1731,17 @@ export interface paths {
                                 reopenUntil: string | null;
                                 /** Format: date-time */
                                 createdAt: string;
+                                extraSteps: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                    roleId: string;
+                                }[];
                                 /**
                                  * @description Floating local date-time, never converted to UTC
                                  * @example 2026-12-14T09:00
@@ -1620,13 +1777,15 @@ export interface paths {
                             }[];
                             attention: {
                                 /** @enum {string} */
-                                kind: "overdue" | "no_activity" | "report";
+                                kind: "help" | "overdue" | "no_activity" | "report";
                                 /** @enum {string} */
                                 severity: "high" | "medium" | "info";
                                 title: string;
                                 detail: string;
                                 roleId: string | null;
                                 reportId: string | null;
+                                helpId: string | null;
+                                acknowledged: boolean;
                             }[];
                         };
                     };
@@ -1682,6 +1841,17 @@ export interface paths {
                                 reopenUntil: string | null;
                                 /** Format: date-time */
                                 createdAt: string;
+                                extraSteps: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                    roleId: string;
+                                }[];
                             } | null;
                             sameDayServices: number;
                             averagePct: number;
@@ -1720,6 +1890,95 @@ export interface paths {
                                 roleName: string;
                                 pct: number;
                                 closed: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Completion, setup timing and skipped steps across recent weeks of closed services */
+        get: {
+            parameters: {
+                query?: {
+                    weeks?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            weeks: number;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            fromLocal: string;
+                            /**
+                             * @description Floating local date-time, never converted to UTC
+                             * @example 2026-12-14T09:00
+                             */
+                            nowLocal: string;
+                            summary: {
+                                services: number;
+                                avgPct: number | null;
+                                avgSetupBeforeStartMin: number | null;
+                                reports: number;
+                                helpRequests: number;
+                            };
+                            services: {
+                                serviceId: string;
+                                name: string;
+                                /**
+                                 * @description Floating local date-time, never converted to UTC
+                                 * @example 2026-12-14T09:00
+                                 */
+                                startLocal: string;
+                                pct: number | null;
+                                setupFinishedBeforeStartMin: number | null;
+                                reports: number;
+                                helpRequests: number;
+                            }[];
+                            roles: {
+                                roleId: string;
+                                name: string;
+                                color: string;
+                                avgPct: number | null;
+                                avgSetupBeforeStartMin: number | null;
+                                points: {
+                                    serviceId: string;
+                                    pct: number | null;
+                                }[];
+                            }[];
+                            skipped: {
+                                roleId: string;
+                                roleName: string;
+                                itemId: string;
+                                title: string;
+                                skipped: number;
+                                of: number;
                             }[];
                         };
                     };
@@ -1966,6 +2225,535 @@ export interface paths {
                             resolvedAt: string | null;
                             resolution: string | null;
                             tipId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a leader for help (optionally on a step). Repeating it updates the open request. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        runId: string;
+                        itemId?: string | null;
+                        message?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string | null;
+                            itemTitle: string | null;
+                            message: string | null;
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                            resolvedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runner/help/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The volunteer no longer needs help */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string | null;
+                            itemTitle: string | null;
+                            message: string | null;
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                            resolvedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Help requests (active by default, newest first) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "active" | "all";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string | null;
+                            itemTitle: string | null;
+                            message: string | null;
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                            resolvedAt: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the volunteer a leader is on the way */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string | null;
+                            itemTitle: string | null;
+                            message: string | null;
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                            resolvedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/help/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a help request as handled */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            serviceId: string;
+                            runId: string;
+                            roleId: string;
+                            roleName: string;
+                            itemId: string | null;
+                            itemTitle: string | null;
+                            message: string | null;
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "resolved";
+                            /** Format: date-time */
+                            createdAt: string;
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                            resolvedAt: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The server's public VAPID key, for PushManager.subscribe */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            publicKey: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save this device's push subscription and what it should be told */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        subscription: {
+                            /** Format: uri */
+                            endpoint: string;
+                            keys: {
+                                p256dh: string;
+                                auth: string;
+                            };
+                        };
+                        prefs: {
+                            help: boolean;
+                            report: boolean;
+                            behind: boolean;
+                        };
+                        label?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            device: {
+                                endpoint: string;
+                                prefs: {
+                                    help: boolean;
+                                    report: boolean;
+                                    behind: boolean;
+                                };
+                                label: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                lastSuccessAt: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/subscriptions/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** This device's saved choices (by its push endpoint) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        endpoint: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            device: {
+                                endpoint: string;
+                                prefs: {
+                                    help: boolean;
+                                    report: boolean;
+                                    behind: boolean;
+                                };
+                                label: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                lastSuccessAt: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/subscriptions/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop notifications on this device */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        endpoint: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a test notification to this device */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        endpoint: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            delivered: boolean;
                         };
                     };
                 };
@@ -2963,6 +3751,17 @@ export interface paths {
                                 reopenUntil: string | null;
                                 /** Format: date-time */
                                 createdAt: string;
+                                extraSteps: {
+                                    itemId: string;
+                                    /** @enum {string} */
+                                    phase: "setup" | "service" | "shutdown";
+                                    order: number;
+                                    title: string;
+                                    details: string | null;
+                                    required: boolean;
+                                    dueOffsetMin: number | null;
+                                    roleId: string;
+                                }[];
                                 /**
                                  * @description Floating local date-time, never converted to UTC
                                  * @example 2026-12-14T09:00
@@ -3028,6 +3827,7 @@ export interface paths {
                                     archived: boolean;
                                 }[];
                                 trainingIds: string[];
+                                oneOff: boolean;
                             }[];
                             training: {
                                 id: string;
@@ -3046,6 +3846,23 @@ export interface paths {
                                 createdAt: string;
                             }[];
                             readOnly: boolean;
+                            help: {
+                                id: string;
+                                serviceId: string;
+                                runId: string;
+                                roleId: string;
+                                roleName: string;
+                                itemId: string | null;
+                                itemTitle: string | null;
+                                message: string | null;
+                                /** @enum {string} */
+                                status: "open" | "acknowledged" | "resolved";
+                                /** Format: date-time */
+                                createdAt: string;
+                                acknowledgedAt: string | null;
+                                acknowledgedBy: string | null;
+                                resolvedAt: string | null;
+                            } | null;
                         };
                     };
                 };

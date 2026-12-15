@@ -24,9 +24,15 @@ import {
   ensureRun,
   isReopened,
   pickCurrentService,
-  publishedTemplate,
+  runChecklist,
 } from './lifecycle.ts'
+import { ACTIVE_HELP, activeHelpForRun, helpOut, helpSummary } from './help.ts'
 import * as map from './map.ts'
+
+async function currentHelp(ctx: AppContext, runId: ObjectId) {
+  const h = await activeHelpForRun(ctx, runId)
+  return h ? (await helpOut(ctx, [h]))[0]! : null
+}
 
 type Out<T extends z.ZodType> = z.infer<T>
 
@@ -120,12 +126,7 @@ export async function buildRunnerCurrent(
   const now = ctx.now()
   const service = await currentService(ctx)
   const run = service ? await ensureRun(ctx, service, role) : null
-  const template = await publishedTemplate(
-    ctx,
-    role,
-    run?.templateVersion ?? role.activeTemplateVersion,
-  )
-  const items = map.sortItems(template?.items ?? [])
+  const { items, extraIds } = await runChecklist(ctx, role, run, service)
 
   const [tips, trainingDocs] = await Promise.all([
     ctx.c.tips
@@ -180,6 +181,7 @@ export async function buildRunnerCurrent(
       dueState,
       tips: tips.filter((t) => t.itemId === item.itemId).map(map.tip),
       trainingIds,
+      oneOff: extraIds.has(item.itemId),
     }
   })
 
@@ -191,6 +193,7 @@ export async function buildRunnerCurrent(
     items: outItems,
     training,
     readOnly: isRunReadOnly(run, service, now),
+    help: run ? await currentHelp(ctx, run._id) : null,
   }
 }
 
@@ -221,12 +224,7 @@ async function roleProgress(
   nowLocal: string,
 ): Promise<RoleProgress> {
   const run = await ensureRun(ctx, service, role)
-  const template = await publishedTemplate(
-    ctx,
-    role,
-    run?.templateVersion ?? role.activeTemplateVersion,
-  )
-  const items = map.sortItems(template?.items ?? [])
+  const { items } = await runChecklist(ctx, role, run, service)
   const done = items.filter((i) => run?.items[i.itemId]?.done).length
   const overdue = items.filter((i) => {
     if (!i.required || run?.items[i.itemId]?.done) return false
@@ -262,6 +260,10 @@ export async function buildDashboard(
   const activeReports = await ctx.c.reports
     .find({ campusId: ctx.campusId, status: { $in: ['open', 'acknowledged'] } })
     .sort({ createdAt: -1 })
+    .toArray()
+  const activeHelp = await ctx.c.helpRequests
+    .find({ campusId: ctx.campusId, status: { $in: [...ACTIVE_HELP] } })
+    .sort({ createdAt: 1 })
     .toArray()
   const todayStart = `${datePart(nowLocal)}T00:00`
   const reportsToday = (
@@ -305,7 +307,10 @@ export async function buildDashboard(
 
       let status: Out<typeof C.RoleStatus>
       let note: string
-      if (allDone) {
+      if (activeHelp.some((h) => h.runId.equals(p.run?._id ?? role._id))) {
+        status = 'attention'
+        note = 'Asked for help'
+      } else if (allDone) {
         status = 'done'
         note = p.run?.completedAt
           ? `Finished ${formatClock(await ctx.toLocal(p.run.completedAt))}`
@@ -375,6 +380,8 @@ export async function buildDashboard(
               : `${p.overdue.length} required items overdue, starting with ${first.title}`,
           roleId: role._id.toHexString(),
           reportId: null,
+          helpId: null,
+          acknowledged: false,
         })
       } else if (noActivity && p.noActivityThreshold && !allDone) {
         const until = diffMinutes(nowLocal, p.noActivityThreshold)
@@ -391,6 +398,8 @@ export async function buildDashboard(
                   : `Setup is due in ${until} min`,
             roleId: role._id.toHexString(),
             reportId: null,
+            helpId: null,
+            acknowledged: false,
           })
         }
       }
@@ -406,10 +415,31 @@ export async function buildDashboard(
       detail: `${r.text ?? 'Photo report'}${r.photoFileIds.length ? ' · photo attached' : ''}`,
       roleId: r.roleId.toHexString(),
       reportId: r._id.toHexString(),
+      helpId: null,
+      acknowledged: false,
     })
   }
   const sev = { high: 0, medium: 1, info: 2 }
   attention.sort((a, b) => sev[a.severity] - sev[b.severity])
+  // Someone asking for help always comes first.
+  const help = await helpOut(ctx, activeHelp)
+  attention.unshift(
+    ...help.map((h) => ({
+      kind: 'help' as const,
+      severity: 'high' as const,
+      title: `${h.roleName} needs help`,
+      detail: [
+        helpSummary(h),
+        h.acknowledgedBy ? `${h.acknowledgedBy} is on the way` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      roleId: h.roleId,
+      reportId: null,
+      helpId: h.id,
+      acknowledged: h.status === 'acknowledged',
+    })),
+  )
 
   return {
     nowLocal,
@@ -424,6 +454,176 @@ export async function buildDashboard(
     },
     roles: outRoles,
     attention,
+  }
+}
+
+/**
+ * Minutes before its anchor (start, or end for Shutdown) that a run finished a
+ * phase; negative = after. Null when the phase is empty or not finished.
+ */
+export async function phaseFinishedBefore(
+  ctx: AppContext,
+  run: RunDoc,
+  items: TemplateItemDoc[],
+  service: ServiceDoc,
+  settings: Settings,
+  phase: Phase,
+): Promise<number | null> {
+  const inPhase = items.filter((i) => i.phase === phase)
+  if (!inPhase.length || !inPhase.every((i) => run.items[i.itemId]?.done))
+    return null
+  const finishedAt = new Date(
+    Math.max(
+      ...inPhase.map((i) => run.items[i.itemId]!.doneAt?.getTime() ?? 0),
+    ),
+  )
+  const anchorLocal =
+    phase === 'shutdown' ? effectiveEnd(service, settings) : service.startLocal
+  return diffMinutes(await ctx.toLocal(finishedAt), anchorLocal)
+}
+
+// ---------------------------------------------------------------------------
+// Trends: completion, setup timing and skipped steps across recent weeks.
+// ---------------------------------------------------------------------------
+
+export async function buildTrends(
+  ctx: AppContext,
+  weeks: number,
+): Promise<Out<typeof C.Trends>> {
+  const settings = await ctx.settings()
+  const nowLocal = await ctx.nowLocal()
+  const now = ctx.now()
+  const from = `${datePart(addMinutes(nowLocal, -weeks * 7 * 24 * 60))}T00:00`
+  const services = (
+    await ctx.c.services
+      .find({
+        campusId: ctx.campusId,
+        startLocal: { $gte: from, $lt: nowLocal },
+      })
+      .sort({ startLocal: 1 })
+      .toArray()
+  ).filter((s) => computeStatus(s, nowLocal, now, settings) === 'closed')
+  const ids = services.map((s) => s._id)
+  const [runs, reports, help, roles] = await Promise.all([
+    ctx.c.runs.find({ serviceId: { $in: ids } }).toArray(),
+    ctx.c.reports.find({ serviceId: { $in: ids } }).toArray(),
+    ctx.c.helpRequests.find({ serviceId: { $in: ids } }).toArray(),
+    ctx.c.roles
+      .find({ campusId: ctx.campusId })
+      .sort({ order: 1, name: 1 })
+      .toArray(),
+  ])
+
+  const avg = (xs: number[]) =>
+    xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null
+  const outServices: Out<typeof C.TrendService>[] = []
+  const rolePoints = new Map<string, Map<string, number>>()
+  const roleSetup = new Map<string, number[]>()
+  const skipped = new Map<
+    string,
+    Omit<Out<typeof C.TrendSkipped>, 'skipped' | 'of'> & {
+      skipped: number
+      of: number
+    }
+  >()
+
+  for (const service of services) {
+    const sid = service._id.toHexString()
+    let done = 0
+    let total = 0
+    let setupWorst: number | null = null
+    for (const run of runs.filter((r) => r.serviceId.equals(service._id))) {
+      const role = roles.find((r) => r._id.equals(run.roleId))
+      if (!role) continue
+      const rid = role._id.toHexString()
+      const { items, extraIds } = await runChecklist(ctx, role, run, service)
+      if (!items.length) continue
+      const runDone = items.filter((i) => run.items[i.itemId]?.done).length
+      done += runDone
+      total += items.length
+      const points = rolePoints.get(rid) ?? new Map<string, number>()
+      points.set(sid, Math.round((runDone / items.length) * 100))
+      rolePoints.set(rid, points)
+      const setup = await phaseFinishedBefore(
+        ctx,
+        run,
+        items,
+        service,
+        settings,
+        'setup',
+      )
+      if (setup !== null) {
+        roleSetup.set(rid, [...(roleSetup.get(rid) ?? []), setup])
+        setupWorst = setupWorst === null ? setup : Math.min(setupWorst, setup)
+      }
+      for (const item of items) {
+        if (extraIds.has(item.itemId)) continue // one-off steps can't repeat
+        const key = `${rid}:${item.itemId}`
+        const s = skipped.get(key) ?? {
+          roleId: rid,
+          roleName: role.name,
+          itemId: item.itemId,
+          title: item.title,
+          skipped: 0,
+          of: 0,
+        }
+        s.title = item.title // latest wording
+        s.of++
+        if (!run.items[item.itemId]?.done) s.skipped++
+        skipped.set(key, s)
+      }
+    }
+    outServices.push({
+      serviceId: sid,
+      name: service.name,
+      startLocal: service.startLocal,
+      pct: total ? Math.round((done / total) * 100) : null,
+      setupFinishedBeforeStartMin: setupWorst,
+      reports: reports.filter((r) => r.serviceId.equals(service._id)).length,
+      helpRequests: help.filter((h) => h.serviceId.equals(service._id)).length,
+    })
+  }
+
+  const outRoles = roles
+    .filter((r) => rolePoints.has(r._id.toHexString()))
+    .map((r) => {
+      const rid = r._id.toHexString()
+      const points = rolePoints.get(rid)!
+      return {
+        roleId: rid,
+        name: r.name,
+        color: r.color,
+        avgPct: avg([...points.values()]),
+        avgSetupBeforeStartMin: avg(roleSetup.get(rid) ?? []),
+        points: outServices.map((s) => ({
+          serviceId: s.serviceId,
+          pct: points.get(s.serviceId) ?? null,
+        })),
+      }
+    })
+  const pcts = outServices
+    .map((s) => s.pct)
+    .filter((p): p is number => p !== null)
+  const setups = outServices
+    .map((s) => s.setupFinishedBeforeStartMin)
+    .filter((p): p is number => p !== null)
+  return {
+    weeks,
+    fromLocal: from,
+    nowLocal,
+    summary: {
+      services: outServices.length,
+      avgPct: avg(pcts),
+      avgSetupBeforeStartMin: avg(setups),
+      reports: reports.length,
+      helpRequests: help.length,
+    },
+    services: outServices,
+    roles: outRoles,
+    skipped: [...skipped.values()]
+      .filter((s) => s.skipped > 0)
+      .sort((a, b) => b.skipped / b.of - a.skipped / a.of || b.of - a.of)
+      .slice(0, 10),
   }
 }
 
@@ -510,11 +710,7 @@ export async function buildRecap(
     const role = roleById.get(run.roleId.toHexString())
     const service = services.find((s) => s._id.equals(run.serviceId))!
     if (!role) continue
-    const template = await ctx.c.checklistTemplates.findOne({
-      roleId: run.roleId,
-      version: run.templateVersion,
-    })
-    const items = template?.items ?? []
+    const { items } = await runChecklist(ctx, role, run, service)
     const agg = perRole.get(role._id.toHexString()) ?? {
       done: 0,
       total: 0,
@@ -540,20 +736,15 @@ export async function buildRecap(
       }
     }
     for (const phase of PHASES) {
-      const inPhase = items.filter((i) => i.phase === phase)
-      if (!inPhase.length || !inPhase.every((i) => run.items[i.itemId]?.done))
-        continue
-      const finishedAt = new Date(
-        Math.max(
-          ...inPhase.map((i) => run.items[i.itemId]!.doneAt?.getTime() ?? 0),
-        ),
+      const before = await phaseFinishedBefore(
+        ctx,
+        run,
+        items,
+        service,
+        settings,
+        phase,
       )
-      const anchorLocal =
-        phase === 'shutdown'
-          ? effectiveEnd(service, settings)
-          : service.startLocal
-      // Positive = finished before the anchor.
-      const before = diffMinutes(await ctx.toLocal(finishedAt), anchorLocal)
+      if (before === null) continue
       agg.finished[phase].push(before)
       if (phase === 'setup')
         setupWorst = setupWorst === null ? before : Math.min(setupWorst, before)

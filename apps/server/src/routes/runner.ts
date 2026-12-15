@@ -22,7 +22,7 @@ import {
 import { oid, type AppContext } from '../lib/context.ts'
 import { badRequest, forbidden, HttpError, notFound } from '../lib/errors.ts'
 import { storeFile } from '../lib/files.ts'
-import { publishedTemplate } from '../lib/lifecycle.ts'
+import { runChecklist } from '../lib/lifecycle.ts'
 import * as map from '../lib/map.ts'
 import { readMultipart } from '../lib/multipart.ts'
 import { reportsOut } from '../lib/reports.ts'
@@ -165,8 +165,7 @@ export function runnerRoutes(app: Api, ctx: AppContext) {
       if (isRunReadOnly(run, service, ctx.now()))
         throw forbidden('This checklist is closed')
       const role = (await ctx.c.roles.findOne({ _id: run.roleId }))!
-      const template = await publishedTemplate(ctx, role, run.templateVersion)
-      const items = template?.items ?? []
+      const { items } = await runChecklist(ctx, role, run, service)
       const itemId = req.params.itemId
       if (!items.some((i) => i.itemId === itemId))
         throw notFound('Item not found on this checklist')
@@ -239,9 +238,10 @@ export function runnerRoutes(app: Api, ctx: AppContext) {
       if (!run) throw notFound('Run not found')
       assertRunnerRole(req.runner, run.roleId)
       const role = (await ctx.c.roles.findOne({ _id: run.roleId }))!
-      const template = await publishedTemplate(ctx, role, run.templateVersion)
+      const service = await ctx.c.services.findOne({ _id: run.serviceId })
+      const { items } = await runChecklist(ctx, role, run, service)
       const itemId = fields.itemId ?? ''
-      if (!template?.items.some((i) => i.itemId === itemId))
+      if (!items.some((i) => i.itemId === itemId))
         throw badRequest('Choose an item on this checklist')
       const text = (fields.text ?? '').trim().slice(0, 2000) || null
       if (!text && !file)
@@ -294,7 +294,15 @@ export function runnerRoutes(app: Api, ctx: AppContext) {
         reportId: doc._id.toHexString(),
         roleId: run.roleId.toHexString(),
       })
-      return (await reportsOut(ctx, [doc]))[0]!
+      const out = (await reportsOut(ctx, [doc]))[0]!
+      void ctx.notify({
+        kind: 'report',
+        title: `Report from ${out.roleName}`,
+        body: `${out.itemTitle}: ${out.text ?? 'Photo attached'}`,
+        url: `/admin/reports?id=${out.id}`,
+        tag: `report-${out.id}`,
+      })
+      return out
     },
   )
 
@@ -346,6 +354,7 @@ export function runnerRoutes(app: Api, ctx: AppContext) {
           case 'run.updated':
           case 'template.published':
           case 'report.changed':
+          case 'help.changed':
             return runnerAllows(r, oid(e.roleId))
           case 'station.changed':
             return !!deviceId && e.deviceId === deviceId

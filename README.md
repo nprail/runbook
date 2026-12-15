@@ -16,6 +16,11 @@ Open-source, self-hosted checklists for church media and production teams. Every
 - **Stations**: pair an iPad or browser with a one-time code; a station can hold several roles and remembers the last one used.
 - **Role links**: a QR-printable link per role for phones, rotatable at any time.
 - **Problem reports** with photos (resized, location data removed), acknowledged and resolved by leaders, and turned into tips.
+- **One-off steps**: add extra steps to a single service (a baptism, a guest video) without changing the normal checklist.
+- **Need help**: volunteers tap one button to call a leader, see who is on the way, and cancel when sorted.
+- **Trends**: completion, Setup timing and the most-skipped steps across recent weeks.
+- **Notifications**: web push to leaders' phones and computers for help requests, reports and roles falling behind. The server makes its own keys, so there is no third-party account (HTTPS required; on iPhone, add Runbook to the Home Screen first).
+- **Light and dark themes**, chosen per device.
 - **Training**: videos (YouTube/Vimeo embeds), files and Markdown guides attached to roles or individual items.
 - **Admins, settings and export**: multiple admins with temporary passwords, church-wide settings, and JSON/CSV export of everything.
 

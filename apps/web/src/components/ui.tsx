@@ -54,6 +54,11 @@ export const ICONS = {
   refresh: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
   download: 'M12 4v12M7 11l5 5 5-5M5 20h14',
+  help: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01',
+  bell: 'M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0',
+  trends: 'M3 17l6-6 4 4 8-8M14 7h7v7',
+  sun: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
 } as const
 export type IconName = keyof typeof ICONS
 
@@ -92,9 +97,9 @@ export function Icon({
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
 const BTN: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-bg hover:bg-accent-2',
+  primary: 'bg-accent text-on-accent hover:bg-accent-2',
   secondary: 'border border-line bg-raised hover:bg-hover text-ink',
-  danger: 'border border-bad-line bg-[#2A1A1A] text-bad hover:bg-bad-bg',
+  danger: 'border border-bad-line bg-bad-bg/60 text-bad hover:bg-bad-bg',
   ghost: 'text-soft hover:bg-raised hover:text-ink',
 }
 
@@ -225,7 +230,7 @@ export function Checkbox({
       <input
         id={id ?? auto}
         type="checkbox"
-        className="size-5 accent-[#7AA2FF]"
+        className="size-5 accent-accent"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -494,7 +499,7 @@ export function Tabs<T extends string | number>({
                 ? 'min-h-14 px-5 text-base'
                 : 'min-h-11 px-4 text-sm',
               on
-                ? 'border-accent bg-active text-white'
+                ? 'border-accent bg-active text-strong'
                 : 'border-line bg-card text-soft hover:bg-hover',
             )}
           >
@@ -503,7 +508,7 @@ export function Tabs<T extends string | number>({
               <span
                 className={cx(
                   'rounded-full px-2 text-xs',
-                  on ? 'bg-accent text-bg' : 'bg-hover text-soft',
+                  on ? 'bg-accent text-on-accent' : 'bg-hover text-soft',
                 )}
               >
                 {o.count}

@@ -116,7 +116,7 @@ export function RolesPage() {
                 className={cx(
                   'flex min-h-11 flex-none items-center gap-3 rounded-[10px] border px-3 text-left text-sm font-medium whitespace-nowrap sm:flex-auto sm:border-transparent',
                   r.id === selectedId
-                    ? 'border-accent bg-active text-white'
+                    ? 'border-accent bg-active text-strong'
                     : 'border-line text-soft hover:bg-raised',
                 )}
               >
@@ -905,7 +905,7 @@ function RoleSettingsDialog({
               onClick={() => setColor(c)}
               className={cx(
                 'size-9 rounded-full border-2',
-                c === color ? 'border-white' : 'border-transparent',
+                c === color ? 'border-strong' : 'border-transparent',
               )}
               style={{ background: c }}
             />

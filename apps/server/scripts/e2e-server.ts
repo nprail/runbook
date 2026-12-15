@@ -9,6 +9,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server'
 import { buildApp } from '../src/app.ts'
 import { connect, ensureIndexes } from '../src/db.ts'
 import { AppContext, ensureCampus } from '../src/lib/context.ts'
+import { startPush } from '../src/lib/push.ts'
 import { seedDemo } from '../src/lib/seed.ts'
 
 const port = Number(process.env.PORT ?? 4173)
@@ -27,6 +28,7 @@ writeFileSync(
   JSON.stringify(seed, null, 2),
 )
 
+await startPush(ctx, console)
 const app = await buildApp({
   ctx,
   cookieSecret: 'e2e-cookie-secret-e2e-cookie-secret-0000',

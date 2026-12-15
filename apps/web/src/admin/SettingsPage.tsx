@@ -15,6 +15,7 @@ import {
   useToast,
 } from '../components/ui'
 import { qk, useSettings } from '../lib/queries'
+import { NotificationsCard } from './NotificationsCard'
 
 type NumKey = {
   [K in keyof Settings]: Settings[K] extends number ? K : never
@@ -261,6 +262,7 @@ export function SettingsPage() {
           </div>
         </Card>
       ))}
+      <NotificationsCard />
       <ExportCard />
     </form>
   )

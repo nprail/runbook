@@ -25,3 +25,4 @@ export type AttentionItem = z.infer<typeof C.AttentionItem>
 export type Recap = z.infer<typeof C.Recap>
 export type RealtimeEvent = z.infer<typeof C.RealtimeEvent>
 export type Phase = C.Phase
+export type Trends = z.infer<typeof C.Trends>

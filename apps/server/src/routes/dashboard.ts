@@ -1,9 +1,15 @@
-import { DashboardLive, Recap, RecapQuery } from '@runbook/contract'
+import {
+  DashboardLive,
+  Recap,
+  RecapQuery,
+  Trends,
+  TrendsQuery,
+} from '@runbook/contract'
 import type { Api } from '../app.ts'
 import { requireAdmin } from '../lib/auth.ts'
 import { oid, type AppContext } from '../lib/context.ts'
 import { openSse } from '../lib/sse.ts'
-import { buildDashboard, buildRecap } from '../lib/views.ts'
+import { buildDashboard, buildRecap, buildTrends } from '../lib/views.ts'
 
 export function dashboardRoutes(app: Api, ctx: AppContext) {
   const admin = requireAdmin(ctx)
@@ -38,6 +44,21 @@ export function dashboardRoutes(app: Api, ctx: AppContext) {
         ctx,
         req.query.serviceId ? oid(req.query.serviceId) : undefined,
       ),
+  )
+
+  app.get(
+    '/dashboard/trends',
+    {
+      schema: {
+        tags,
+        summary:
+          'Completion, setup timing and skipped steps across recent weeks of closed services',
+        querystring: TrendsQuery,
+        response: { 200: Trends },
+      },
+      preHandler: admin,
+    },
+    async (req) => buildTrends(ctx, req.query.weeks),
   )
 
   app.get(

@@ -26,6 +26,7 @@ import {
 } from '../components/ui'
 import { qk, useSettings } from '../lib/queries'
 import { RecapCard } from './DashboardPage'
+import { StepsDialog } from './ServiceSteps'
 
 const STATUS_TONE: Record<Service['status'], Tone> = {
   live: 'ok',
@@ -48,6 +49,7 @@ const serviceSchema = z
 
 export function ServicesPage() {
   const [recapFor, setRecapFor] = useState<Service | null>(null)
+  const [stepsFor, setStepsFor] = useState<Service | null>(null)
   const qc = useQueryClient()
   const toast = useToast()
   const settings = useSettings()
@@ -163,6 +165,12 @@ export function ServicesPage() {
                   <div className="font-mono text-xs text-dim">
                     {s.startLocal}
                   </div>
+                  {s.extraSteps.length > 0 && (
+                    <div className="mt-1 text-xs text-accent-2">
+                      + {s.extraSteps.length} extra step
+                      {s.extraSteps.length === 1 ? '' : 's'} for this service
+                    </div>
+                  )}
                 </div>
                 <Chip tone={STATUS_TONE[s.status]}>
                   {s.status === 'live'
@@ -180,6 +188,11 @@ export function ServicesPage() {
                   >
                     Open dashboard
                   </Link>
+                )}
+                {s.status !== 'closed' && (
+                  <Button size="sm" onClick={() => setStepsFor(s)}>
+                    <Icon name="plus" size={14} /> Steps
+                  </Button>
                 )}
                 {s.status !== 'closed' && (
                   <Button size="sm" onClick={() => setEditing(s)}>
@@ -260,6 +273,9 @@ export function ServicesPage() {
       )}
       {recapFor && (
         <RecapDialog service={recapFor} onClose={() => setRecapFor(null)} />
+      )}
+      {stepsFor && (
+        <StepsDialog service={stepsFor} onClose={() => setStepsFor(null)} />
       )}
     </>
   )

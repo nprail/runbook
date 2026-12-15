@@ -4,6 +4,7 @@ import {
   CreateServiceBody,
   IdParams,
   Ok,
+  PutExtraStepsBody,
   ScheduleRule,
   Service,
   ServiceList,
@@ -12,7 +13,8 @@ import {
   UpdateServiceBody,
 } from '@runbook/contract'
 import type { Api } from '../app.ts'
-import type { ScheduleRuleDoc } from '../db.ts'
+import type { ExtraStepDoc, ScheduleRuleDoc } from '../db.ts'
+import { newItemId } from '../lib/crypto.ts'
 import { adminActor, requireAdmin } from '../lib/auth.ts'
 import { oid, type AppContext } from '../lib/context.ts'
 import { badRequest, notFound } from '../lib/errors.ts'
@@ -143,6 +145,73 @@ export function serviceRoutes(app: Api, ctx: AppContext) {
             updatedAt: ctx.now(),
           },
         },
+      )
+      ctx.bus.publish({
+        type: 'service.changed',
+        serviceId: s._id.toHexString(),
+      })
+      return out(s._id)
+    },
+  )
+
+  app.put(
+    '/services/:id/steps',
+    {
+      schema: {
+        tags,
+        summary:
+          "Replace a service's one-off steps (extra steps for this service only, per role)",
+        params: IdParams,
+        body: PutExtraStepsBody,
+        response: { 200: Service },
+      },
+      preHandler: admin,
+    },
+    async (req) => {
+      const s = await getService(req.params.id)
+      const status = computeStatus(
+        s,
+        await ctx.nowLocal(),
+        ctx.now(),
+        await ctx.settings(),
+      )
+      if (status === 'closed')
+        throw badRequest('Reopen this service before changing its steps')
+      const roleIds = [...new Set(req.body.steps.map((x) => x.roleId))]
+      const known = await ctx.c.roles.countDocuments({
+        campusId: ctx.campusId,
+        _id: { $in: roleIds.map(oid) },
+      })
+      if (known !== roleIds.length) throw badRequest('Unknown role')
+      const seen = new Set<string>()
+      const order = new Map<string, number>()
+      const steps: ExtraStepDoc[] = req.body.steps.map((x) => {
+        let itemId = x.itemId ?? `x${newItemId()}`
+        if (seen.has(itemId)) itemId = `x${newItemId()}`
+        seen.add(itemId)
+        const k = `${x.roleId}:${x.phase}`
+        const n = order.get(k) ?? 0
+        order.set(k, n + 1)
+        return {
+          itemId,
+          roleId: oid(x.roleId),
+          phase: x.phase,
+          order: x.order ?? n,
+          title: x.title.trim(),
+          details: x.details?.trim() || null,
+          required: x.required,
+          dueOffsetMin: x.dueOffsetMin ?? null,
+        }
+      })
+      await ctx.c.services.updateOne(
+        { _id: s._id },
+        { $set: { extraSteps: steps, updatedAt: ctx.now() } },
+      )
+      await ctx.audit(
+        adminActor(req),
+        'service.steps',
+        { kind: 'service', id: s._id },
+        { count: steps.length },
       )
       ctx.bus.publish({
         type: 'service.changed',

@@ -20,6 +20,7 @@ Working name: **Runbook**. Open source (MIT), self-hosted. Status: draft v0.4 (f
 - Multi-tenant SaaS, billing.
 - Horizontal scaling: v1 runs as a single server instance (see 5.1).
 - Per-volunteer attribution (kiosks and role links are role-scoped, no identity).
+- Third-party notification services. Web push uses the server's own VAPID keys (see 4.6); there is no account with any push provider.
 - Email sending (no SMTP; password reset is a CLI command).
 - Offline support. The iPad app and role pages are online-only and show a clear connection banner (v2 candidate).
 
@@ -58,13 +59,17 @@ No volunteer accounts. Anyone with a role link can act on that role, so links ar
 - Multi-role stations: role switcher in the header; the last role used is remembered on the device.
 - Idle reset: kiosk returns to the role home after N minutes.
 - Services auto-rollover: kiosk shows the next/current service's run automatically.
+- **One-off steps:** an admin can add extra steps to one service for one role (a baptism, a guest video) without touching the role's template. They have the same fields as template items, get stable ids prefixed `x`, sort after the template's items in each phase, count toward progress, show a "This service only" tag, and cannot be changed once the service is closed.
+- **Need help:** a button on every checklist (and "Ask for help" on an item) lets a volunteer ask a leader to come, with an optional step and message. A run has at most one active request; asking again updates it. The volunteer sees "A leader has been told" and then "<name> is on the way" once a leader acknowledges, and can cancel ("I'm OK now").
+- **Appearance:** each device chooses Match device, Light or Dark (stored locally, default Match device). The choice is applied before the first paint.
 
 ### 4.2 Dashboard (web)
 
 - Grid of roles with phase, % complete, last activity, status (`not started | in progress | done | attention`). Percent complete = checked items divided by all items in the run (required and optional, all phases).
-- **Attention** panel: open reports, required items unchecked past their deadline, and roles with no activity by their first Setup deadline (or, with none set, by 30 min before start; configurable).
+- **Attention** panel: help requests first (with "I'm on my way" and "Mark handled"), then open reports, required items unchecked past their deadline, and roles with no activity by their first Setup deadline (or, with none set, by 30 min before start; configurable).
 - **Recap** (previous service): per-role completion, items most often skipped, time to complete each phase, reports raised.
 - Live updates over SSE.
+- **Trends** page: the last 4–26 weeks of closed services, with completion per service and per role, when the last role finished Setup relative to start, report and help-request counts, and the steps most often left unchecked ("skipped X of Y").
 
 ### 4.3 Reports and tips
 
@@ -87,6 +92,12 @@ No volunteer accounts. Anyone with a role link can act on that role, so links ar
 - **Settings page** for everything that can reasonably live in the UI: church name, timezone, public URL, service window defaults, kiosk idle timeout, deadline thresholds, session length, upload limits, branding. See 9.
 - Reopen a closed service or run (see 8).
 - Data export (JSON and CSV) at any time.
+
+### 4.6 Notifications (web push)
+
+- Each admin turns notifications on per device in Settings and picks what to hear about: help requests, new reports, and roles that are behind or haven't started (sent once per role per service, using the Attention rules).
+- Standard Web Push (RFC 8030/8291/8292). The server generates its VAPID key pair on first use and stores it in `/data/vapid.json`; no external account is needed. Delivery passes through the browser vendor's push relay, which only sees encrypted payloads.
+- Requires HTTPS (or localhost). On iPhone and iPad the web app must be added to the Home Screen first; Settings explains this. Subscriptions the browser reports as gone (404/410) are deleted.
 
 ## 5. Architecture
 
@@ -148,13 +159,21 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 { roleId, itemId, text, sourceReportId?, createdAt, archived }
 
 // services
-{ name, startLocal: 'YYYY-MM-DDTHH:mm', endLocal?: 'YYYY-MM-DDTHH:mm', scheduleRuleId?, status: 'upcoming'|'live'|'closed', reopenUntil? /* UTC instant */ }
+{ name, startLocal: 'YYYY-MM-DDTHH:mm', endLocal?: 'YYYY-MM-DDTHH:mm', scheduleRuleId?, status: 'upcoming'|'live'|'closed', reopenUntil? /* UTC instant */,
+  extraSteps?: [{ ...templateItem, roleId }] }   // one-off steps (4.1)
 
 // runs  (role x service)
 { serviceId, roleId, templateVersion,
   items: { [itemId]: { done, doneAt?, note?, updatedAt, deviceId? } },
   phaseStatus: { setup, service, shutdown },
   firstActivityAt?, lastActivityAt?, completedAt?, reopenedAt?, reopenedBy? }
+
+// helpRequests
+{ serviceId, runId, roleId, itemId|null, message|null, status: 'open'|'acknowledged'|'resolved', acknowledgedAt?, acknowledgedBy?: { id, name }, resolvedAt?, resolvedBy?: 'volunteer'|'admin', source }
+
+// pushSubscriptions  (endpoint unique)
+{ userId, endpoint, keys: { p256dh, auth }, prefs: { help, report, behind }, label, lastSuccessAt?, failures }
+// pushLog { _id: 'serviceId:kind:roleId', at }   // dedupes "behind" notices; TTL 7 days
 
 // reports
 { serviceId, runId, roleId, itemId, text?, photoFileIds: [], status, resolvedAt?, resolution?, tipId? }
@@ -198,8 +217,10 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 
 - `GET/POST/PATCH/DELETE /roles`
 - `GET/PUT /roles/:id/template` (`POST .../publish`)
-- `GET/POST/PATCH /services`, `POST /services/:id/close`
-- `GET /dashboard/live`, `GET /dashboard/review?serviceId=`
+- `GET/POST/PATCH /services`, `POST /services/:id/close`, `PUT /services/:id/steps` (one-off steps)
+- `GET /dashboard/live`, `GET /dashboard/review?serviceId=`, `GET /dashboard/trends?weeks=`
+- `GET /help`, `POST /help/:id/acknowledge`, `POST /help/:id/resolve`
+- `GET /push/config`, `POST /push/subscriptions` (save, upsert by endpoint), `POST /push/subscriptions/lookup`, `POST /push/subscriptions/remove`, `POST /push/test`
 - `GET/PATCH /reports`, `POST /reports/:id/resolve` (optional `saveAsTip`)
 - `GET/POST/PATCH/DELETE /tips`
 - `GET/POST/PATCH/DELETE /training`, `POST /files`
@@ -213,6 +234,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - `GET /runner/current?roleId=` → current/next service run plus template, tips and training, and `nowLocal`
 - `PUT /runner/runs/:runId/items/:itemId` → `{ done, note? }` (the server sets the timestamp)
 - `POST /runner/reports` (multipart, photo)
+- `POST /runner/help` (`{ runId, itemId?, message? }`), `POST /runner/help/:id/cancel`
 - `GET /runner/events` (SSE)
 
 ### 7.1 Concurrency and realtime
@@ -278,7 +300,7 @@ All documents: `_id: ObjectId`, `campusId`, `createdAt`, `updatedAt`.
 - Offline support for the iPad app and role pages (local store plus queued writes).
 - Multi-campus UI and cross-campus rollup.
 - Planning Center link-out (show who's scheduled; read-only).
-- Push notifications for Attention items (APNs/web push).
+- Push notifications in the iPad app (APNs). Web push shipped in v1 (4.6).
 - Multi-instance deployment (Mongo change streams).
 - Non-Sunday event guides (VBS, midweek).
 - Optional hosted multi-tenant mode.

@@ -49,7 +49,10 @@ export async function collectExport(ctx: AppContext) {
   const itemTitle = (roleId: string, version: number, itemId: string) =>
     templates
       .find((t) => t.roleId.toHexString() === roleId && t.version === version)
-      ?.items.find((i) => i.itemId === itemId)?.title ?? itemId
+      ?.items.find((i) => i.itemId === itemId)?.title ??
+    services.flatMap((s) => s.extraSteps ?? []).find((x) => x.itemId === itemId)
+      ?.title ??
+    itemId
 
   const datasets = {
     roles: roles.map((r) => ({
@@ -155,9 +158,13 @@ export async function collectExport(ctx: AppContext) {
       const tpl = templates.find(
         (t) => t.roleId.equals(r.roleId) && t.version === r.templateVersion,
       )
-      return (tpl?.items ?? []).map((i) => {
+      const extras = (s?.extraSteps ?? []).filter((x) =>
+        x.roleId.equals(r.roleId),
+      )
+      return [...(tpl?.items ?? []), ...extras].map((i) => {
         const st = r.items[i.itemId]
         return {
+          oneOff: extras.includes(i as (typeof extras)[number]),
           service: s?.name ?? '',
           serviceStartLocal: s?.startLocal ?? '',
           role: roleName.get(rid) ?? rid,

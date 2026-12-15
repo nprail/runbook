@@ -37,9 +37,9 @@ export async function reportsOut(ctx: AppContext, docs: ReportDoc[]) {
           : null,
       )
     }
-    const item = templateCache
-      .get(key)
-      ?.items.find((i) => i.itemId === r.itemId)
+    const item =
+      templateCache.get(key)?.items.find((i) => i.itemId === r.itemId) ??
+      service?.extraSteps?.find((x) => x.itemId === r.itemId)
     out.push(
       map.report(r, {
         serviceName: service?.name ?? 'Service',

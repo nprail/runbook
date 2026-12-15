@@ -254,6 +254,13 @@ export const PutTemplateBody = z.object({
 // ---------------------------------------------------------------------------
 
 export const ServiceStatus = z.enum(['upcoming', 'live', 'closed'])
+/** A step added to one role's checklist for one service only (spec 4.1, one-off steps). */
+export const ExtraStep = TemplateItem.extend({ roleId: Id })
+export type ExtraStep = z.infer<typeof ExtraStep>
+export const ExtraStepInput = TemplateItemInput.extend({ roleId: Id })
+export const PutExtraStepsBody = z.object({
+  steps: z.array(ExtraStepInput).max(200),
+})
 export const Service = z.object({
   id: Id,
   name: z.string(),
@@ -263,6 +270,7 @@ export const Service = z.object({
   status: ServiceStatus,
   reopenUntil: Instant.nullable(),
   createdAt: Instant,
+  extraSteps: z.array(ExtraStep),
 })
 export type Service = z.infer<typeof Service>
 
@@ -503,6 +511,37 @@ export const Station = z.object({
   lastRoleId: Id.nullable(),
   idleResetMin: z.number(),
 })
+// ---------------------------------------------------------------------------
+// Help requests ("Need help" from a checklist)
+// ---------------------------------------------------------------------------
+
+export const HelpStatus = z.enum(['open', 'acknowledged', 'resolved'])
+export const HelpRequest = z.object({
+  id: Id,
+  serviceId: Id,
+  runId: Id,
+  roleId: Id,
+  roleName: z.string(),
+  itemId: z.string().nullable(),
+  itemTitle: z.string().nullable(),
+  message: z.string().nullable(),
+  status: HelpStatus,
+  createdAt: Instant,
+  acknowledgedAt: Instant.nullable(),
+  /** The leader who said they're on the way. */
+  acknowledgedBy: z.string().nullable(),
+  resolvedAt: Instant.nullable(),
+})
+export type HelpRequest = z.infer<typeof HelpRequest>
+export const CreateHelpBody = z.object({
+  runId: Id,
+  itemId: ItemId.nullable().optional(),
+  message: z.string().max(300).nullable().optional(),
+})
+export const HelpQuery = z.object({
+  status: z.enum(['active', 'all']).default('active'),
+})
+
 export const SetLastRoleBody = z.object({ roleId: Id })
 export const RunnerQuery = z.object({ roleId: Id })
 
@@ -513,6 +552,8 @@ export const RunnerItem = TemplateItem.extend({
   dueState: DueState,
   tips: z.array(Tip),
   trainingIds: z.array(Id),
+  /** Added for this service only. */
+  oneOff: z.boolean(),
 })
 export const RunnerServiceInfo = Service.extend({
   effectiveEndLocal: LocalDateTime,
@@ -527,6 +568,8 @@ export const RunnerCurrent = z.object({
   items: z.array(RunnerItem),
   training: z.array(Training),
   readOnly: z.boolean(),
+  /** This run's open help request, if a volunteer asked for help. */
+  help: HelpRequest.nullable(),
 })
 export type RunnerCurrent = z.infer<typeof RunnerCurrent>
 export const PutRunItemBody = z.object({
@@ -563,12 +606,15 @@ export const DashboardRole = z.object({
   openReports: z.number(),
 })
 export const AttentionItem = z.object({
-  kind: z.enum(['overdue', 'no_activity', 'report']),
+  kind: z.enum(['help', 'overdue', 'no_activity', 'report']),
   severity: z.enum(['high', 'medium', 'info']),
   title: z.string(),
   detail: z.string(),
   roleId: Id.nullable(),
   reportId: Id.nullable(),
+  helpId: Id.nullable(),
+  /** Help requests: a leader already said they're on the way. */
+  acknowledged: z.boolean(),
 })
 export const DashboardLive = z.object({
   nowLocal: LocalDateTime,
@@ -632,12 +678,102 @@ export const Recap = z.object({
 })
 export type Recap = z.infer<typeof Recap>
 
+export const TrendsQuery = z.object({
+  weeks: z.coerce.number().int().min(2).max(52).default(8),
+})
+export const TrendService = z.object({
+  serviceId: Id,
+  name: z.string(),
+  startLocal: LocalDateTime,
+  /** Checked steps over all steps, across every role. Null with no runs. */
+  pct: z.number().nullable(),
+  /** The last role to finish Setup, in minutes before start (negative = after). */
+  setupFinishedBeforeStartMin: z.number().nullable(),
+  reports: z.number(),
+  helpRequests: z.number(),
+})
+export const TrendRole = z.object({
+  roleId: Id,
+  name: z.string(),
+  color: z.string(),
+  avgPct: z.number().nullable(),
+  avgSetupBeforeStartMin: z.number().nullable(),
+  /** One point per service in `services`, in the same order. */
+  points: z.array(z.object({ serviceId: Id, pct: z.number().nullable() })),
+})
+export const TrendSkipped = z.object({
+  roleId: Id,
+  roleName: z.string(),
+  itemId: z.string(),
+  title: z.string(),
+  /** Services where the step was left unchecked… */
+  skipped: z.number(),
+  /** …out of the services where it was on the checklist. */
+  of: z.number(),
+})
+export const Trends = z.object({
+  weeks: z.number(),
+  fromLocal: LocalDateTime,
+  nowLocal: LocalDateTime,
+  summary: z.object({
+    services: z.number(),
+    avgPct: z.number().nullable(),
+    avgSetupBeforeStartMin: z.number().nullable(),
+    reports: z.number(),
+    helpRequests: z.number(),
+  }),
+  services: z.array(TrendService),
+  roles: z.array(TrendRole),
+  skipped: z.array(TrendSkipped),
+})
+export type Trends = z.infer<typeof Trends>
+
 export const ExportQuery = z.object({
   format: z.enum(['json', 'csv']).default('json'),
   dataset: z
     .enum(['all', 'services', 'runs', 'reports', 'roles', 'tips', 'training'])
     .default('all'),
 })
+
+// ---------------------------------------------------------------------------
+// Web push (leaders' devices). Standard Web Push with VAPID keys generated by
+// the server; no third-party account. Delivery goes through the browser
+// maker's push relay, as for every web app.
+// ---------------------------------------------------------------------------
+
+export const PushPrefs = z.object({
+  /** A volunteer tapped "Need help". */
+  help: z.boolean(),
+  /** A new problem report. */
+  report: z.boolean(),
+  /** A role is behind or hasn't started by its deadline. */
+  behind: z.boolean(),
+})
+export type PushPrefs = z.infer<typeof PushPrefs>
+export const PushConfig = z.object({ publicKey: z.string() })
+const PushEndpoint = z.url({ protocol: /^https$/ }).max(2000)
+export const PushSubscriptionInput = z.object({
+  endpoint: PushEndpoint,
+  keys: z.object({
+    p256dh: z.string().min(1).max(200),
+    auth: z.string().min(1).max(100),
+  }),
+})
+export const SavePushBody = z.object({
+  subscription: PushSubscriptionInput,
+  prefs: PushPrefs,
+  label: z.string().max(80).optional(),
+})
+export const PushEndpointBody = z.object({ endpoint: PushEndpoint })
+export const PushDevice = z.object({
+  endpoint: z.string(),
+  prefs: PushPrefs,
+  label: z.string(),
+  createdAt: Instant,
+  lastSuccessAt: Instant.nullable(),
+})
+export const PushDeviceLookup = z.object({ device: PushDevice.nullable() })
+export const PushTestResult = z.object({ delivered: z.boolean() })
 
 // ---------------------------------------------------------------------------
 // Realtime events (SSE payloads)
@@ -651,6 +787,7 @@ export const RealtimeEvent = z.discriminatedUnion('type', [
     serviceId: Id,
   }),
   z.object({ type: z.literal('report.changed'), reportId: Id, roleId: Id }),
+  z.object({ type: z.literal('help.changed'), helpId: Id, roleId: Id }),
   z.object({ type: z.literal('service.changed'), serviceId: Id }),
   z.object({ type: z.literal('template.published'), roleId: Id }),
   z.object({ type: z.literal('roles.changed') }),

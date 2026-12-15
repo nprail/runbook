@@ -10,6 +10,7 @@ import {
 import { useEventStream } from '../api/sse'
 import type { Phase, RunnerCurrent, RunnerItem, Training } from '../api/types'
 import { TrainingViewer } from '../admin/TrainingPage'
+import { HelpBar, HelpSheet } from './Help'
 import {
   Button,
   Chip,
@@ -151,6 +152,7 @@ export function RunnerView({
   const [phase, setPhase] = useState<View | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [reporting, setReporting] = useState<RunnerItem | null>(null)
+  const [helpFor, setHelpFor] = useState<RunnerItem | null>(null)
   const [viewing, setViewing] = useState<Training | null>(null)
   const data = current.data
 
@@ -262,6 +264,7 @@ export function RunnerView({
       }}
       canReport={!!data.run && !data.readOnly}
       onReport={() => setReporting(item)}
+      onHelp={data.help ? undefined : () => setHelpFor(item)}
       onTraining={setViewing}
       compact={layout === 'phone'}
     />
@@ -285,7 +288,7 @@ export function RunnerView({
       )}
       <header className="flex flex-wrap items-center gap-4">
         <div
-          className="grid size-12 shrink-0 place-items-center rounded-xl text-lg font-bold text-bg"
+          className="grid size-12 shrink-0 place-items-center rounded-xl text-lg font-bold text-on-role"
           style={{ background: data.role.color }}
         >
           {data.role.name[0]}
@@ -321,6 +324,25 @@ export function RunnerView({
         )}
       </header>
       {header}
+      {data.run && !data.readOnly && data.service && (
+        <HelpBar
+          client={client}
+          runId={data.run.id}
+          help={data.help}
+          selected={sel}
+          large={layout === 'station'}
+          onChanged={() => void qc.invalidateQueries({ queryKey: key })}
+        />
+      )}
+      {helpFor && data.run && (
+        <HelpSheet
+          client={client}
+          runId={data.run.id}
+          item={helpFor}
+          onClose={() => setHelpFor(null)}
+          onSent={() => void qc.invalidateQueries({ queryKey: key })}
+        />
+      )}
       {data.readOnly && data.run && (
         <div className="rounded-xl border border-line bg-raised px-4 py-3 text-sm text-soft">
           This service is closed. The checklist is read-only.
@@ -536,7 +558,7 @@ function ItemRow({
           className={cx(
             'grid place-items-center rounded-[10px] border-2 transition-colors',
             large ? 'size-10' : 'size-8',
-            done ? 'border-ok bg-ok text-bg' : 'border-dim',
+            done ? 'border-ok bg-ok text-on-accent' : 'border-dim',
           )}
         >
           {done && <Icon name="check" size={large ? 26 : 20} strokeWidth={3} />}
@@ -565,6 +587,7 @@ function ItemRow({
           {item.required && !done && (
             <span className="text-xs font-semibold text-soft">Required</span>
           )}
+          {item.oneOff && <Chip tone="info">This service only</Chip>}
           {item.tips.length > 0 && !done && (
             <span className="text-xs font-semibold text-warn">
               {item.tips.length} tip{item.tips.length > 1 ? 's' : ''}
@@ -619,6 +642,7 @@ function ItemDetail({
   onSaveNote,
   canReport,
   onReport,
+  onHelp,
   onTraining,
   compact,
 }: {
@@ -630,6 +654,7 @@ function ItemDetail({
   onSaveNote: (note: string | null) => void
   canReport: boolean
   onReport: () => void
+  onHelp?: () => void
   onTraining: (t: Training) => void
   compact: boolean
 }) {
@@ -733,6 +758,11 @@ function ItemDetail({
         {canReport && (
           <Button onClick={onReport}>
             <Icon name="flag" size={18} /> Report a problem
+          </Button>
+        )}
+        {canReport && onHelp && (
+          <Button onClick={onHelp}>
+            <Icon name="help" size={18} /> Ask for help
           </Button>
         )}
       </div>

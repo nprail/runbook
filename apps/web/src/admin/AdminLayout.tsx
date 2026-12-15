@@ -9,11 +9,13 @@ import { useEffect, useState } from 'react'
 import { api, setCsrfToken, unwrap } from '../api/client'
 import { useEventStream } from '../api/sse'
 import type { RealtimeEvent } from '../api/types'
+import { ThemeButton } from '../components/ThemeButton'
 import { cx, Icon, Loading, type IconName } from '../components/ui'
 import { qk, useMe, useServerInfo } from '../lib/queries'
 
 const NAV: { to: string; label: string; icon: IconName; exact?: boolean }[] = [
   { to: '/admin', label: 'Dashboard', icon: 'dashboard', exact: true },
+  { to: '/admin/trends', label: 'Trends', icon: 'trends' },
   { to: '/admin/services', label: 'Services', icon: 'services' },
   { to: '/admin/roles', label: 'Roles & checklists', icon: 'roles' },
   { to: '/admin/training', label: 'Training', icon: 'training' },
@@ -37,6 +39,9 @@ export function invalidateFor(
       break
     case 'report.changed':
       inv(['reports'])
+      inv(qk.dashboard)
+      break
+    case 'help.changed':
       inv(qk.dashboard)
       break
     case 'service.changed':
@@ -117,7 +122,7 @@ export function AdminLayout() {
       {/* Phone: a compact bar with a menu button. */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-side lg:hidden">
         <div className="flex min-h-14 items-center gap-3 px-3">
-          <div className="flex size-[30px] flex-none items-center justify-center rounded-lg bg-accent font-bold text-bg">
+          <div className="flex size-[30px] flex-none items-center justify-center rounded-lg bg-accent font-bold text-on-accent">
             R
           </div>
           <div className="min-w-0 flex-1">
@@ -138,7 +143,7 @@ export function AdminLayout() {
             <Icon name={menuOpen ? 'x' : 'menu'} size={18} />
             Menu
             {badge > 0 && !menuOpen && (
-              <span className="absolute -top-1.5 -right-1.5 rounded-full bg-bad px-1.5 text-[11px] font-bold text-[#2A0F0F]">
+              <span className="absolute -top-1.5 -right-1.5 rounded-full bg-bad px-1.5 text-[11px] font-bold text-on-accent">
                 {badge}
               </span>
             )}
@@ -165,7 +170,7 @@ export function AdminLayout() {
       {/* Tablet and desktop: sidebar. */}
       <aside className="no-print sticky top-0 hidden h-screen w-[248px] flex-none flex-col gap-5 border-r border-line bg-side px-3.5 py-5 lg:flex">
         <div className="flex items-center gap-2.5 px-2">
-          <div className="flex size-[30px] items-center justify-center rounded-lg bg-accent font-bold text-bg">
+          <div className="flex size-[30px] items-center justify-center rounded-lg bg-accent font-bold text-on-accent">
             R
           </div>
           <div className="text-[17px] font-bold">Runbook</div>
@@ -204,13 +209,13 @@ function NavLinks({
           aria-current={isActive(n) ? 'page' : undefined}
           className={cx(
             'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-medium whitespace-nowrap',
-            isActive(n) ? 'bg-active text-white' : 'text-soft hover:bg-raised',
+            isActive(n) ? 'bg-active text-strong' : 'text-soft hover:bg-raised',
           )}
         >
           <Icon name={n.icon} />
           <span className="flex-1">{n.label}</span>
           {n.icon === 'reports' && badge > 0 && (
-            <span className="rounded-full bg-bad px-2 py-px text-xs font-bold text-[#2A0F0F]">
+            <span className="rounded-full bg-bad px-2 py-px text-xs font-bold text-on-accent">
               {badge}
             </span>
           )}
@@ -236,6 +241,7 @@ function Account({
         <div className="truncate text-sm font-semibold">{user.name}</div>
         <div className="text-xs text-muted">Admin</div>
       </div>
+      <ThemeButton />
       <button
         type="button"
         onClick={onSignOut}

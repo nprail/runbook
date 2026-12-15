@@ -13,8 +13,10 @@ import type {
   ServiceDoc,
   ServiceStatus,
   TemplateDoc,
+  TemplateItemDoc,
 } from '../db.ts'
 import type { Actor, AppContext } from './context.ts'
+import { sortItems } from './map.ts'
 
 // ---------------------------------------------------------------------------
 // Pure time rules (spec 6.1 and 8). All on floating local strings.
@@ -146,6 +148,44 @@ export async function publishedTemplate(
     version,
     publishedAt: { $ne: null },
   })
+}
+
+/** One-off steps sort after the template's steps in the same phase. */
+export const EXTRA_ORDER_BASE = 100_000
+
+export interface Checklist {
+  template: TemplateDoc | null
+  /** Template steps plus this service's one-off steps for the role, in display order. */
+  items: TemplateItemDoc[]
+  extraIds: Set<string>
+}
+
+/**
+ * The checklist a run actually uses: the pinned template version plus any
+ * one-off steps added to the service for this role.
+ */
+export async function runChecklist(
+  ctx: AppContext,
+  role: RoleDoc,
+  run: Pick<RunDoc, 'templateVersion'> | null,
+  service: Pick<ServiceDoc, 'extraSteps'> | null,
+): Promise<Checklist> {
+  const template = await publishedTemplate(
+    ctx,
+    role,
+    run?.templateVersion ?? role.activeTemplateVersion,
+  )
+  const extras = (service?.extraSteps ?? [])
+    .filter((x) => x.roleId.equals(role._id))
+    .map(({ roleId: _r, ...x }) => ({
+      ...x,
+      order: EXTRA_ORDER_BASE + x.order,
+    }))
+  return {
+    template,
+    items: sortItems([...(template?.items ?? []), ...extras]),
+    extraIds: new Set(extras.map((x) => x.itemId)),
+  }
 }
 
 /** Get or lazily create the run for a role and service (spec 8.2). */

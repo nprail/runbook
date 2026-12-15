@@ -3,6 +3,7 @@ import { loadBootConfig } from './config.ts'
 import { connect, ensureIndexes } from './db.ts'
 import { AppContext, ensureCampus } from './lib/context.ts'
 import { startScheduler } from './lib/lifecycle.ts'
+import { startPush } from './lib/push.ts'
 import { loadSecrets } from './lib/secrets.ts'
 
 const config = loadBootConfig()
@@ -17,10 +18,12 @@ const app = await buildApp({
   webDir: config.webDir,
 })
 const stopScheduler = startScheduler(ctx, app.log)
+const { stop: stopPush } = await startPush(ctx, app.log)
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, 'shutting down')
   stopScheduler()
+  stopPush()
   await app.close()
   await database.client.close()
   process.exit(0)

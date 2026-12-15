@@ -161,7 +161,7 @@ function RolePicker({
             className={cx(
               'min-h-11 rounded-[10px] border px-4 text-sm font-semibold',
               on
-                ? 'border-accent bg-active text-white'
+                ? 'border-accent bg-active text-strong'
                 : 'border-line bg-card text-soft hover:bg-hover',
             )}
           >

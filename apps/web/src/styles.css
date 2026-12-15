@@ -23,8 +23,50 @@
   --color-bad: #ff9a9a;
   --color-bad-bg: #301818;
   --color-bad-line: #5a3a3a;
+  /* Text on accent/ok/bad fills, and the brightest text (selected items). */
+  --color-on-accent: #0e1116;
+  --color-strong: #ffffff;
+  /* Role colors are light pastels in both themes. */
+  --color-on-role: #0e1116;
   --font-sans:
     'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/*
+ * Themes. theme.js sets data-theme on <html> before first paint from the
+ * device's choice (System, Light or Dark). The church's brand color (Settings)
+ * arrives as --brand; light mode darkens it so white text stays readable.
+ */
+:root {
+  --color-accent: var(--brand, #7aa2ff);
+  --color-accent-2: color-mix(in oklab, var(--color-accent) 80%, white);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f3f5f8;
+  --color-side: #ffffff;
+  --color-card: #ffffff;
+  --color-line: #d8dde5;
+  --color-raised: #f0f2f6;
+  --color-active: #e2e9f7;
+  --color-hover: #e7ebf1;
+  --color-ink: #151a21;
+  --color-muted: #5a6371;
+  --color-soft: #3b4350;
+  --color-dim: #949eac;
+  --color-accent: var(--brand-on-light, #2f5bd3);
+  --color-accent-2: color-mix(in oklab, var(--color-accent) 85%, black);
+  --color-info-bg: #e5edfc;
+  --color-ok: #15803d;
+  --color-ok-bg: #ddf7e6;
+  --color-warn: #9a5b00;
+  --color-warn-bg: #fdf0cf;
+  --color-bad: #c22a2a;
+  --color-bad-bg: #fde9e9;
+  --color-bad-line: #f0b7b7;
+  --color-on-accent: #ffffff;
+  --color-strong: #0b0f14;
 }
 
 @layer base {
@@ -40,11 +82,6 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-  }
-  input,
-  textarea,
-  select {
-    color-scheme: dark;
   }
 }
 

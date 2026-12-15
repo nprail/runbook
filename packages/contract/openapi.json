@@ -2204,6 +2204,79 @@
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "extraSteps": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "itemId": {
+                                  "type": "string",
+                                  "minLength": 6,
+                                  "maxLength": 40,
+                                  "pattern": "^[A-Za-z0-9_-]+$"
+                                },
+                                "phase": {
+                                  "type": "string",
+                                  "enum": [
+                                    "setup",
+                                    "service",
+                                    "shutdown"
+                                  ]
+                                },
+                                "order": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "details": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 4000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "dueOffsetMin": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -1440,
+                                      "maximum": 1440
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "roleId": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{24}$"
+                                }
+                              },
+                              "required": [
+                                "itemId",
+                                "phase",
+                                "order",
+                                "title",
+                                "details",
+                                "required",
+                                "dueOffsetMin",
+                                "roleId"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -2214,7 +2287,8 @@
                           "scheduleRuleId",
                           "status",
                           "reopenUntil",
-                          "createdAt"
+                          "createdAt",
+                          "extraSteps"
                         ],
                         "additionalProperties": false
                       }
@@ -2339,6 +2413,79 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -2349,7 +2496,8 @@
                     "scheduleRuleId",
                     "status",
                     "reopenUntil",
-                    "createdAt"
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -2475,6 +2623,79 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -2485,7 +2706,8 @@
                     "scheduleRuleId",
                     "status",
                     "reopenUntil",
-                    "createdAt"
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -2527,6 +2749,266 @@
                   },
                   "required": [
                     "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/{id}/steps": {
+      "put": {
+        "summary": "Replace a service's one-off steps (extra steps for this service only, per role)",
+        "tags": [
+          "services"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "steps": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "itemId": {
+                          "type": "string",
+                          "minLength": 6,
+                          "maxLength": 40,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "setup",
+                            "service",
+                            "shutdown"
+                          ]
+                        },
+                        "order": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "details": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 4000
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "dueOffsetMin": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -1440,
+                              "maximum": 1440
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "roleId": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{24}$"
+                        }
+                      },
+                      "required": [
+                        "phase",
+                        "title",
+                        "required",
+                        "roleId"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "steps"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "startLocal": {
+                      "type": "string",
+                      "example": "2026-12-14T09:00",
+                      "description": "Floating local date-time, never converted to UTC"
+                    },
+                    "endLocal": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "example": "2026-12-14T09:00",
+                          "description": "Floating local date-time, never converted to UTC"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "scheduleRuleId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{24}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "upcoming",
+                        "live",
+                        "closed"
+                      ]
+                    },
+                    "reopenUntil": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "startLocal",
+                    "endLocal",
+                    "scheduleRuleId",
+                    "status",
+                    "reopenUntil",
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -2618,6 +3100,79 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -2628,7 +3183,8 @@
                     "scheduleRuleId",
                     "status",
                     "reopenUntil",
-                    "createdAt"
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -2720,6 +3276,79 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -2730,7 +3359,8 @@
                     "scheduleRuleId",
                     "status",
                     "reopenUntil",
-                    "createdAt"
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -2822,6 +3452,79 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "extraSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemId": {
+                            "type": "string",
+                            "minLength": 6,
+                            "maxLength": 40,
+                            "pattern": "^[A-Za-z0-9_-]+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "setup",
+                              "service",
+                              "shutdown"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 4000
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "dueOffsetMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -1440,
+                                "maximum": 1440
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          }
+                        },
+                        "required": [
+                          "itemId",
+                          "phase",
+                          "order",
+                          "title",
+                          "details",
+                          "required",
+                          "dueOffsetMin",
+                          "roleId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -2832,7 +3535,8 @@
                     "scheduleRuleId",
                     "status",
                     "reopenUntil",
-                    "createdAt"
+                    "createdAt",
+                    "extraSteps"
                   ],
                   "additionalProperties": false
                 }
@@ -3283,6 +3987,79 @@
                               "type": "string",
                               "format": "date-time"
                             },
+                            "extraSteps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "itemId": {
+                                    "type": "string",
+                                    "minLength": 6,
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "setup",
+                                      "service",
+                                      "shutdown"
+                                    ]
+                                  },
+                                  "order": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "details": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 4000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "required": {
+                                    "type": "boolean"
+                                  },
+                                  "dueOffsetMin": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -1440,
+                                        "maximum": 1440
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "roleId": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{24}$"
+                                  }
+                                },
+                                "required": [
+                                  "itemId",
+                                  "phase",
+                                  "order",
+                                  "title",
+                                  "details",
+                                  "required",
+                                  "dueOffsetMin",
+                                  "roleId"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "effectiveEndLocal": {
                               "type": "string",
                               "example": "2026-12-14T09:00",
@@ -3304,6 +4081,7 @@
                             "status",
                             "reopenUntil",
                             "createdAt",
+                            "extraSteps",
                             "effectiveEndLocal",
                             "minutesUntilStart",
                             "minutesUntilEnd"
@@ -3457,6 +4235,7 @@
                           "kind": {
                             "type": "string",
                             "enum": [
+                              "help",
                               "overdue",
                               "no_activity",
                               "report"
@@ -3497,6 +4276,20 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "helpId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{24}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "acknowledged": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -3505,7 +4298,9 @@
                           "title",
                           "detail",
                           "roleId",
-                          "reportId"
+                          "reportId",
+                          "helpId",
+                          "acknowledged"
                         ],
                         "additionalProperties": false
                       }
@@ -3613,6 +4408,79 @@
                             "createdAt": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "extraSteps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "itemId": {
+                                    "type": "string",
+                                    "minLength": 6,
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "setup",
+                                      "service",
+                                      "shutdown"
+                                    ]
+                                  },
+                                  "order": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "details": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 4000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "required": {
+                                    "type": "boolean"
+                                  },
+                                  "dueOffsetMin": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -1440,
+                                        "maximum": 1440
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "roleId": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{24}$"
+                                  }
+                                },
+                                "required": [
+                                  "itemId",
+                                  "phase",
+                                  "order",
+                                  "title",
+                                  "details",
+                                  "required",
+                                  "dueOffsetMin",
+                                  "roleId"
+                                ],
+                                "additionalProperties": false
+                              }
                             }
                           },
                           "required": [
@@ -3623,7 +4491,8 @@
                             "scheduleRuleId",
                             "status",
                             "reopenUntil",
-                            "createdAt"
+                            "createdAt",
+                            "extraSteps"
                           ],
                           "additionalProperties": false
                         },
@@ -3803,6 +4672,244 @@
                     "reportsResolved",
                     "roles",
                     "runs"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/trends": {
+      "get": {
+        "summary": "Completion, setup timing and skipped steps across recent weeks of closed services",
+        "tags": [
+          "dashboard"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": 8,
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 52
+            },
+            "in": "query",
+            "name": "weeks",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "weeks": {
+                      "type": "number"
+                    },
+                    "fromLocal": {
+                      "type": "string",
+                      "example": "2026-12-14T09:00",
+                      "description": "Floating local date-time, never converted to UTC"
+                    },
+                    "nowLocal": {
+                      "type": "string",
+                      "example": "2026-12-14T09:00",
+                      "description": "Floating local date-time, never converted to UTC"
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "services": {
+                          "type": "number"
+                        },
+                        "avgPct": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "avgSetupBeforeStartMin": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "reports": {
+                          "type": "number"
+                        },
+                        "helpRequests": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "services",
+                        "avgPct",
+                        "avgSetupBeforeStartMin",
+                        "reports",
+                        "helpRequests"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "serviceId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "startLocal": {
+                            "type": "string",
+                            "example": "2026-12-14T09:00",
+                            "description": "Floating local date-time, never converted to UTC"
+                          },
+                          "pct": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "setupFinishedBeforeStartMin": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "reports": {
+                            "type": "number"
+                          },
+                          "helpRequests": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "serviceId",
+                          "name",
+                          "startLocal",
+                          "pct",
+                          "setupFinishedBeforeStartMin",
+                          "reports",
+                          "helpRequests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "avgPct": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "avgSetupBeforeStartMin": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "points": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "serviceId": {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{24}$"
+                                },
+                                "pct": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "serviceId",
+                                "pct"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "roleId",
+                          "name",
+                          "color",
+                          "avgPct",
+                          "avgSetupBeforeStartMin",
+                          "points"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "skipped": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "roleId": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{24}$"
+                          },
+                          "roleName": {
+                            "type": "string"
+                          },
+                          "itemId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "skipped": {
+                            "type": "number"
+                          },
+                          "of": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "roleId",
+                          "roleName",
+                          "itemId",
+                          "title",
+                          "skipped",
+                          "of"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "weeks",
+                    "fromLocal",
+                    "nowLocal",
+                    "summary",
+                    "services",
+                    "roles",
+                    "skipped"
                   ],
                   "additionalProperties": false
                 }
@@ -4360,6 +5467,1093 @@
                     "resolvedAt",
                     "resolution",
                     "tipId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runner/help": {
+      "post": {
+        "summary": "Ask a leader for help (optionally on a step). Repeating it updates the open request.",
+        "tags": [
+          "runner"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "itemId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 40,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "message": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "runId"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          },
+          {
+            "roleLink": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "serviceId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "runId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleName": {
+                      "type": "string"
+                    },
+                    "itemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "itemTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "resolved"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "acknowledgedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acknowledgedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "serviceId",
+                    "runId",
+                    "roleId",
+                    "roleName",
+                    "itemId",
+                    "itemTitle",
+                    "message",
+                    "status",
+                    "createdAt",
+                    "acknowledgedAt",
+                    "acknowledgedBy",
+                    "resolvedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runner/help/{id}/cancel": {
+      "post": {
+        "summary": "The volunteer no longer needs help",
+        "tags": [
+          "runner"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "device": []
+          },
+          {
+            "roleLink": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "serviceId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "runId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleName": {
+                      "type": "string"
+                    },
+                    "itemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "itemTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "resolved"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "acknowledgedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acknowledgedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "serviceId",
+                    "runId",
+                    "roleId",
+                    "roleName",
+                    "itemId",
+                    "itemTitle",
+                    "message",
+                    "status",
+                    "createdAt",
+                    "acknowledgedAt",
+                    "acknowledgedBy",
+                    "resolvedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/help": {
+      "get": {
+        "summary": "Help requests (active by default, newest first)",
+        "tags": [
+          "help"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "active",
+              "type": "string",
+              "enum": [
+                "active",
+                "all"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "serviceId": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "runId": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "roleId": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{24}$"
+                      },
+                      "roleName": {
+                        "type": "string"
+                      },
+                      "itemId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "itemTitle": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "message": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "acknowledged",
+                          "resolved"
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "acknowledgedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "acknowledgedBy": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "resolvedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "serviceId",
+                      "runId",
+                      "roleId",
+                      "roleName",
+                      "itemId",
+                      "itemTitle",
+                      "message",
+                      "status",
+                      "createdAt",
+                      "acknowledgedAt",
+                      "acknowledgedBy",
+                      "resolvedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/help/{id}/acknowledge": {
+      "post": {
+        "summary": "Tell the volunteer a leader is on the way",
+        "tags": [
+          "help"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "serviceId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "runId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleName": {
+                      "type": "string"
+                    },
+                    "itemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "itemTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "resolved"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "acknowledgedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acknowledgedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "serviceId",
+                    "runId",
+                    "roleId",
+                    "roleName",
+                    "itemId",
+                    "itemTitle",
+                    "message",
+                    "status",
+                    "createdAt",
+                    "acknowledgedAt",
+                    "acknowledgedBy",
+                    "resolvedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/help/{id}/resolve": {
+      "post": {
+        "summary": "Mark a help request as handled",
+        "tags": [
+          "help"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "serviceId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "runId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleId": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{24}$"
+                    },
+                    "roleName": {
+                      "type": "string"
+                    },
+                    "itemId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "itemTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "resolved"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "acknowledgedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acknowledgedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolvedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "serviceId",
+                    "runId",
+                    "roleId",
+                    "roleName",
+                    "itemId",
+                    "itemTitle",
+                    "message",
+                    "status",
+                    "createdAt",
+                    "acknowledgedAt",
+                    "acknowledgedBy",
+                    "resolvedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/config": {
+      "get": {
+        "summary": "The server's public VAPID key, for PushManager.subscribe",
+        "tags": [
+          "push"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "publicKey"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/subscriptions": {
+      "post": {
+        "summary": "Save this device's push subscription and what it should be told",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "endpoint": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      },
+                      "keys": {
+                        "type": "object",
+                        "properties": {
+                          "p256dh": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "auth": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          }
+                        },
+                        "required": [
+                          "p256dh",
+                          "auth"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "endpoint",
+                      "keys"
+                    ]
+                  },
+                  "prefs": {
+                    "type": "object",
+                    "properties": {
+                      "help": {
+                        "type": "boolean"
+                      },
+                      "report": {
+                        "type": "boolean"
+                      },
+                      "behind": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "help",
+                      "report",
+                      "behind"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "subscription",
+                  "prefs"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "device": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "endpoint": {
+                              "type": "string"
+                            },
+                            "prefs": {
+                              "type": "object",
+                              "properties": {
+                                "help": {
+                                  "type": "boolean"
+                                },
+                                "report": {
+                                  "type": "boolean"
+                                },
+                                "behind": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "help",
+                                "report",
+                                "behind"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "lastSuccessAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "endpoint",
+                            "prefs",
+                            "label",
+                            "createdAt",
+                            "lastSuccessAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "device"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/subscriptions/lookup": {
+      "post": {
+        "summary": "This device's saved choices (by its push endpoint)",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "device": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "endpoint": {
+                              "type": "string"
+                            },
+                            "prefs": {
+                              "type": "object",
+                              "properties": {
+                                "help": {
+                                  "type": "boolean"
+                                },
+                                "report": {
+                                  "type": "boolean"
+                                },
+                                "behind": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "help",
+                                "report",
+                                "behind"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "lastSuccessAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "endpoint",
+                            "prefs",
+                            "label",
+                            "createdAt",
+                            "lastSuccessAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "device"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/subscriptions/remove": {
+      "post": {
+        "summary": "Stop notifications on this device",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/test": {
+      "post": {
+        "summary": "Send a test notification to this device",
+        "tags": [
+          "push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "endpoint"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "delivered": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "delivered"
                   ],
                   "additionalProperties": false
                 }
@@ -6387,6 +8581,79 @@
                               "type": "string",
                               "format": "date-time"
                             },
+                            "extraSteps": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "itemId": {
+                                    "type": "string",
+                                    "minLength": 6,
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "setup",
+                                      "service",
+                                      "shutdown"
+                                    ]
+                                  },
+                                  "order": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "details": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 4000
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "required": {
+                                    "type": "boolean"
+                                  },
+                                  "dueOffsetMin": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -1440,
+                                        "maximum": 1440
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "roleId": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{24}$"
+                                  }
+                                },
+                                "required": [
+                                  "itemId",
+                                  "phase",
+                                  "order",
+                                  "title",
+                                  "details",
+                                  "required",
+                                  "dueOffsetMin",
+                                  "roleId"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "effectiveEndLocal": {
                               "type": "string",
                               "example": "2026-12-14T09:00",
@@ -6408,6 +8675,7 @@
                             "status",
                             "reopenUntil",
                             "createdAt",
+                            "extraSteps",
                             "effectiveEndLocal",
                             "minutesUntilStart",
                             "minutesUntilEnd"
@@ -6755,6 +9023,9 @@
                               "type": "string",
                               "pattern": "^[a-f0-9]{24}$"
                             }
+                          },
+                          "oneOff": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -6769,7 +9040,8 @@
                           "minutesUntilDue",
                           "dueState",
                           "tips",
-                          "trainingIds"
+                          "trainingIds",
+                          "oneOff"
                         ],
                         "additionalProperties": false
                       }
@@ -6874,6 +9146,111 @@
                     },
                     "readOnly": {
                       "type": "boolean"
+                    },
+                    "help": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{24}$"
+                            },
+                            "serviceId": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{24}$"
+                            },
+                            "runId": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{24}$"
+                            },
+                            "roleId": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{24}$"
+                            },
+                            "roleName": {
+                              "type": "string"
+                            },
+                            "itemId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "itemTitle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "message": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "open",
+                                "acknowledged",
+                                "resolved"
+                              ]
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "acknowledgedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "acknowledgedBy": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "resolvedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "serviceId",
+                            "runId",
+                            "roleId",
+                            "roleName",
+                            "itemId",
+                            "itemTitle",
+                            "message",
+                            "status",
+                            "createdAt",
+                            "acknowledgedAt",
+                            "acknowledgedBy",
+                            "resolvedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -6883,7 +9260,8 @@
                     "run",
                     "items",
                     "training",
-                    "readOnly"
+                    "readOnly",
+                    "help"
                   ],
                   "additionalProperties": false
                 }

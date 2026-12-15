@@ -2,13 +2,19 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { time } from '@runbook/contract'
 import { api, unwrap } from '../api/client'
-import type { DashboardLive, DashboardRole, Recap } from '../api/types'
+import type {
+  AttentionItem,
+  DashboardLive,
+  DashboardRole,
+  Recap,
+} from '../api/types'
 import {
   Button,
   Card,
   Chip,
   Empty,
   ErrorBox,
+  Icon,
   Loading,
   PageHeader,
   ProgressBar,
@@ -245,6 +251,15 @@ export function DashboardPage() {
                   )
                   const cls =
                     'flex min-h-11 items-start gap-3 rounded-[10px] bg-raised p-3 hover:bg-hover'
+                  if (a.kind === 'help' && a.helpId)
+                    return (
+                      <li key={a.helpId}>
+                        <HelpAttention
+                          item={a}
+                          onChanged={() => void live.refetch()}
+                        />
+                      </li>
+                    )
                   return (
                     <li key={i}>
                       {a.reportId ? (
@@ -283,7 +298,7 @@ function Stat({
   label,
   value,
   note,
-  color = 'text-white',
+  color = 'text-strong',
 }: {
   label: string
   value: string
@@ -386,5 +401,81 @@ export function RecapCard({ recap }: { recap: Recap | undefined }) {
         </div>
       )}
     </Card>
+  )
+}
+
+/** A volunteer asked for help: say you're on the way, then mark it done. */
+function HelpAttention({
+  item,
+  onChanged,
+}: {
+  item: AttentionItem
+  onChanged: () => void
+}) {
+  const act = useMutation({
+    mutationFn: (kind: 'acknowledge' | 'resolve') =>
+      unwrap(
+        kind === 'acknowledge'
+          ? api.POST('/api/v1/help/{id}/acknowledge', {
+              params: { path: { id: item.helpId! } },
+            })
+          : api.POST('/api/v1/help/{id}/resolve', {
+              params: { path: { id: item.helpId! } },
+            }),
+      ),
+    onSuccess: onChanged,
+  })
+  return (
+    <div
+      className="flex flex-col gap-2.5 rounded-[10px] border border-bad-line bg-bad-bg p-3"
+      aria-label={item.title}
+    >
+      <div className="flex items-start gap-3">
+        <Icon name="help" size={20} className="mt-0.5 flex-none text-bad" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-bad">
+            {item.title}
+          </span>
+          {item.detail && (
+            <span className="mt-0.5 block text-[13px] text-soft">
+              {item.detail}
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {!item.acknowledged && (
+          <Button
+            size="sm"
+            variant="primary"
+            busy={act.isPending && act.variables === 'acknowledge'}
+            onClick={() => act.mutate('acknowledge')}
+          >
+            I’m on my way
+          </Button>
+        )}
+        <Button
+          size="sm"
+          busy={act.isPending && act.variables === 'resolve'}
+          onClick={() => act.mutate('resolve')}
+        >
+          Mark handled
+        </Button>
+        {item.roleId && (
+          <Link
+            to="/admin/preview/$roleId"
+            params={{ roleId: item.roleId }}
+            className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-semibold text-soft hover:bg-hover"
+          >
+            See checklist
+          </Link>
+        )}
+      </div>
+      {act.error && (
+        <div className="text-[13px] text-bad">
+          {(act.error as Error).message}
+        </div>
+      )}
+    </div>
   )
 }

@@ -368,17 +368,24 @@ export async function seedDemo(
     combine(today, '00:00'),
     -((weekdayOf(nowLocal) || 7) * 24 * 60),
   )
+  // Last Sunday plus seven earlier weeks, so Recap and Trends have history.
   const past: ObjectId[] = []
-  for (const t of ['09:00', '11:00']) {
-    const s = await createService(ctx, {
-      name: `Sunday ${t === '09:00' ? '9:00' : '11:00'} AM`,
-      startLocal: combine(datePart(lastSunday), t),
-      endLocal: addMinutes(combine(datePart(lastSunday), t), 75),
-    })
-    past.push(s._id)
+  const weeksAgo = new Map<string, number>()
+  for (let w = 7; w >= 0; w--) {
+    const day = datePart(addMinutes(lastSunday, -w * 7 * 24 * 60))
+    for (const t of ['09:00', '11:00']) {
+      const s = await createService(ctx, {
+        name: `Sunday ${t === '09:00' ? '9:00' : '11:00'} AM`,
+        startLocal: combine(day, t),
+        endLocal: addMinutes(combine(day, t), 75),
+      })
+      past.push(s._id)
+      weeksAgo.set(s._id.toHexString(), w)
+    }
   }
-  // Most of last Sunday got done.
+  // Most of each Sunday got done; earlier weeks were a little rougher.
   for (const sid of past) {
+    const w = weeksAgo.get(sid.toHexString())!
     const runs = await ctx.c.runs.find({ serviceId: sid }).toArray()
     for (const run of runs) {
       const r = roles.find((x) => x.role._id.equals(run.roleId))!
@@ -391,11 +398,14 @@ export async function seedDemo(
       r.items.forEach((it, i) => {
         const skip =
           (r.role.name === 'Stream' && it.title.startsWith('Back up')) ||
-          i % 7 === 6
+          i % 7 === 6 ||
+          (w > 0 && (i * 7 + w * 5 + r.role.name.length) % 13 < Math.min(w, 4))
         if (skip) return
         set[`items.${it.itemId}`] = {
           done: true,
-          doneAt: new Date(startInstant.getTime() - (40 - i * 2) * 60_000),
+          doneAt: new Date(
+            startInstant.getTime() - (40 - i * 2 - w * 3) * 60_000,
+          ),
           note: null,
           updatedAt: startInstant,
           deviceId: null,

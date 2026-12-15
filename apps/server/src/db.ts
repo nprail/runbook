@@ -78,6 +78,12 @@ export interface ServiceDoc extends Base {
   /** Set when an admin closed it by hand, so the scheduler does not flip it back. */
   closedAt: Date | null
   reopenUntil: Date | null
+  /** One-off steps for this service only, per role. Missing on older documents. */
+  extraSteps?: ExtraStepDoc[]
+}
+
+export interface ExtraStepDoc extends TemplateItemDoc {
+  roleId: ObjectId
 }
 
 export interface RunItemStateDoc {
@@ -113,6 +119,36 @@ export interface ReportDoc extends Base {
   resolution: string | null
   tipId: ObjectId | null
   source: { kind: 'device' | 'link' | 'admin'; id: ObjectId | null }
+}
+
+export interface HelpRequestDoc extends Base {
+  serviceId: ObjectId
+  runId: ObjectId
+  roleId: ObjectId
+  itemId: string | null
+  message: string | null
+  status: 'open' | 'acknowledged' | 'resolved'
+  acknowledgedAt: Date | null
+  acknowledgedBy: { id: ObjectId; name: string } | null
+  resolvedAt: Date | null
+  resolvedBy: 'volunteer' | 'admin' | null
+  source: { kind: 'device' | 'link' | 'admin'; id: ObjectId | null }
+}
+
+export interface PushSubscriptionDoc extends Base {
+  userId: ObjectId
+  endpoint: string
+  keys: { p256dh: string; auth: string }
+  prefs: { help: boolean; report: boolean; behind: boolean }
+  label: string
+  lastSuccessAt: Date | null
+  failures: number
+}
+
+/** Push notices already sent, so the scheduler doesn't repeat them. */
+export interface PushLogDoc {
+  _id: string
+  at: Date
 }
 
 export interface TrainingDoc extends Base {
@@ -195,6 +231,9 @@ export interface Collections {
   services: Collection<ServiceDoc>
   runs: Collection<RunDoc>
   reports: Collection<ReportDoc>
+  helpRequests: Collection<HelpRequestDoc>
+  pushSubscriptions: Collection<PushSubscriptionDoc>
+  pushLog: Collection<PushLogDoc>
   training: Collection<TrainingDoc>
   devices: Collection<DeviceDoc>
   pairingCodes: Collection<PairingCodeDoc>
@@ -229,6 +268,9 @@ export function collections(db: Db): Collections {
     services: db.collection('services'),
     runs: db.collection('runs'),
     reports: db.collection('reports'),
+    helpRequests: db.collection('helpRequests'),
+    pushSubscriptions: db.collection('pushSubscriptions'),
+    pushLog: db.collection('pushLog'),
     training: db.collection('training'),
     devices: db.collection('devices'),
     pairingCodes: db.collection('pairingCodes'),
@@ -255,6 +297,11 @@ export async function ensureIndexes(c: Collections): Promise<void> {
     c.runs.createIndex({ serviceId: 1, roleId: 1 }, { unique: true }),
     c.reports.createIndex({ status: 1, createdAt: -1 }),
     c.reports.createIndex({ serviceId: 1 }),
+    c.helpRequests.createIndex({ runId: 1, status: 1 }),
+    c.helpRequests.createIndex({ status: 1, createdAt: -1 }),
+    c.pushSubscriptions.createIndex({ endpoint: 1 }, { unique: true }),
+    c.pushSubscriptions.createIndex({ userId: 1 }),
+    c.pushLog.createIndex({ at: 1 }, { expireAfterSeconds: 7 * 24 * 3600 }),
     c.devices.createIndex({ tokenHash: 1 }, { unique: true }),
     c.pairingCodes.createIndex({ pairingCodeHash: 1 }, { unique: true }),
     c.pairingCodes.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),

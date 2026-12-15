@@ -76,16 +76,17 @@ export function useBranding() {
   const color = info.data?.brandColor
   const name = info.data?.name
   useEffect(() => {
+    // styles.css derives the accent tokens from these in both themes.
     const root = document.documentElement.style
     if (color && /^#[0-9a-f]{6}$/i.test(color)) {
-      root.setProperty('--color-accent', color)
+      root.setProperty('--brand', color)
       root.setProperty(
-        '--color-accent-2',
-        `color-mix(in oklab, ${color} 80%, white)`,
+        '--brand-on-light',
+        `color-mix(in oklab, ${color} 72%, black)`,
       )
     } else {
-      root.removeProperty('--color-accent')
-      root.removeProperty('--color-accent-2')
+      root.removeProperty('--brand')
+      root.removeProperty('--brand-on-light')
     }
   }, [color])
   useEffect(() => {

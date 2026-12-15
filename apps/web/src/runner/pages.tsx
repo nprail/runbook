@@ -8,6 +8,7 @@ import {
   unwrap,
   type RunnerCredential,
 } from '../api/client'
+import { ThemeButton } from '../components/ThemeButton'
 import { AuthShell } from '../auth/AuthShell'
 import {
   Button,
@@ -67,7 +68,7 @@ function RoleSwitcher({
             className={cx(
               'flex min-h-12 items-center gap-2 rounded-xl border px-4 text-sm font-semibold',
               on
-                ? 'border-accent bg-accent text-bg'
+                ? 'border-accent bg-accent text-on-accent'
                 : 'border-line bg-card text-soft hover:bg-hover',
             )}
           >
@@ -108,6 +109,11 @@ export function PhonePage() {
         cred={cred}
         roleId={station.data.roles[0].id}
         layout="phone"
+        header={
+          <div className="-mt-2 flex justify-end">
+            <ThemeButton withLabel />
+          </div>
+        }
       />
     </div>
   )
@@ -305,7 +311,7 @@ function PairedStation({
               className="flex min-h-24 items-center gap-4 rounded-2xl border border-line bg-card p-5 text-left text-xl font-semibold hover:bg-hover"
             >
               <span
-                className="grid size-12 place-items-center rounded-xl text-lg font-bold text-bg"
+                className="grid size-12 place-items-center rounded-xl text-lg font-bold text-on-role"
                 style={{ background: r.color }}
               >
                 {r.name[0]}
@@ -330,6 +336,7 @@ function PairedStation({
             <RoleSwitcher roles={data.roles} value={roleId} onChange={choose} />
             <span className="flex items-center gap-2 text-sm text-muted">
               <Icon name="kiosks" size={16} /> {data.name}
+              <ThemeButton />
             </span>
           </div>
         }

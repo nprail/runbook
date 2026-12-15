@@ -15,7 +15,7 @@ export function AuthShell({
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-sm'}>
         <div className="mb-6 flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-[10px] bg-accent text-lg font-bold text-bg">
+          <div className="flex size-9 items-center justify-center rounded-[10px] bg-accent text-lg font-bold text-on-accent">
             R
           </div>
           <div className="text-lg font-bold">Runbook</div>

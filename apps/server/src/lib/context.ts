@@ -11,10 +11,25 @@ export const systemClock: Clock = { now: () => new Date() }
 
 export type Actor = AuditDoc['actor']
 
+/** What a leader's phone or computer is told (web push). */
+export interface Notice {
+  kind: 'help' | 'report' | 'behind'
+  title: string
+  body: string
+  /** Path in the web app to open when tapped. */
+  url: string
+  /** Notices with the same tag replace each other on the device. */
+  tag: string
+}
+
 export class AppContext {
   readonly c: Collections
   readonly bus = new EventBus()
   private settingsCache: SettingsDoc | null = null
+  /** Set by the push module; a no-op until then (and in most tests). */
+  notifyHook: ((n: Notice) => Promise<void>) | null = null
+  /** Web push, once started (see lib/push.ts). */
+  push: import('./push.ts').Push | null = null
 
   constructor(
     readonly database: Database,
@@ -52,6 +67,13 @@ export class AppContext {
       ...rest
     } = this.settingsCache
     return { ...DEFAULT_SETTINGS, ...rest }
+  }
+
+  /** Tell leaders about something, without delaying or failing the request. */
+  notify(n: Notice): Promise<void> {
+    const hook = this.notifyHook
+    if (!hook) return Promise.resolve()
+    return hook(n).catch(() => undefined)
   }
 
   invalidateSettings(): void {

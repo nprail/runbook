@@ -95,6 +95,10 @@ export function service(
     status,
     reopenUntil: iso(s.reopenUntil),
     createdAt: s.createdAt.toISOString(),
+    extraSteps: sortItems(s.extraSteps ?? []).map((x) => ({
+      ...templateItem(x),
+      roleId: x.roleId.toHexString(),
+    })),
   }
 }
 

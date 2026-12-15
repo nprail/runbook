@@ -11,6 +11,7 @@ import { KiosksPage, PrintLinksPage } from './admin/KiosksPage'
 import { ReportsPage } from './admin/ReportsPage'
 import { RolesPage } from './admin/RolesPage'
 import { ServicesPage } from './admin/ServicesPage'
+import { TrendsPage } from './admin/TrendsPage'
 import { SettingsPage } from './admin/SettingsPage'
 import { TrainingPage } from './admin/TrainingPage'
 import { UsersPage } from './admin/UsersPage'
@@ -112,6 +113,11 @@ const settingsRoute = createRoute({
   path: '/settings',
   component: SettingsPage,
 })
+const trendsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/trends',
+  component: TrendsPage,
+})
 const previewRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/preview/$roleId',
@@ -128,6 +134,7 @@ const routeTree = rootRoute.addChildren([
   printRoute,
   adminRoute.addChildren([
     dashboardRoute,
+    trendsRoute,
     servicesRoute,
     rolesRoute,
     trainingRoute,
