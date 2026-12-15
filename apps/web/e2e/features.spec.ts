@@ -127,3 +127,16 @@ test('settings offers notifications on this device', async ({ page }) => {
       .or(page.getByText(/Notifications are blocked/)),
   ).toBeVisible()
 })
+
+test('clickable things show the pointer cursor', async ({ page }) => {
+  await page.goto('/admin/services')
+  const cursor = (l: import('@playwright/test').Locator) =>
+    l.evaluate((el) => getComputedStyle(el).cursor)
+  expect(
+    await cursor(page.getByRole('button', { name: 'Steps' }).first()),
+  ).toBe('pointer')
+  expect(await cursor(page.getByRole('tab').first())).toBe('pointer')
+  expect(await cursor(page.getByRole('link', { name: 'Trends' }).first())).toBe(
+    'pointer',
+  )
+})
