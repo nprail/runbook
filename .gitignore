@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.data/
+*.log
+.DS_Store
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e/.auth/
+.env
+apps/web/e2e/.seed.json
+apps/web/e2e/screenshots/
