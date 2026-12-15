@@ -239,9 +239,10 @@ export function RunnerView({
   }
   const onSelect = (item: RunnerItem) => {
     onActivity?.()
-    setSelected(
-      selected === item.itemId && layout === 'phone' ? null : item.itemId,
-    )
+    // Tapping the open step again closes it, except in the wide station's side panel.
+    const wide =
+      layout === 'station' && window.matchMedia('(min-width: 1024px)').matches
+    setSelected(selected === item.itemId && !wide ? null : item.itemId)
   }
 
   const detail = (item: RunnerItem) => (
@@ -445,14 +446,21 @@ export function RunnerView({
                         onToggle={() => onToggle(item)}
                         onSelect={() => onSelect(item)}
                       />
-                      {layout === 'phone' && selected === item.itemId && (
-                        <div className="mt-2">{detail(item)}</div>
+                      {selected === item.itemId && (
+                        <div
+                          className={cx(
+                            'mt-2',
+                            layout === 'station' && 'lg:hidden',
+                          )}
+                        >
+                          {detail(item)}
+                        </div>
                       )}
                     </li>
                   ))}
                 </ul>
                 {layout === 'station' && (
-                  <aside className="lg:sticky lg:top-4 lg:self-start">
+                  <aside className="hidden lg:sticky lg:top-4 lg:block lg:self-start">
                     {sel ? (
                       detail(sel)
                     ) : (

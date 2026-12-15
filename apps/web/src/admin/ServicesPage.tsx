@@ -152,9 +152,9 @@ export function ServicesPage() {
             services.data?.services.map((s) => (
               <Card
                 key={s.id}
-                className="flex flex-wrap items-center gap-4 p-4"
+                className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_14rem]">
                   <div className="font-semibold">{s.name}</div>
                   <div className="text-sm text-soft">
                     {time.formatRange(s.startLocal, s.endLocal)}
@@ -286,7 +286,7 @@ function RuleRow({
       <button
         type="button"
         onClick={onDelete}
-        className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-bad"
+        className="-m-1.5 flex size-11 flex-none items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-bad"
         aria-label={`Delete ${rule.name}`}
       >
         <Icon name="trash" size={18} />
@@ -592,7 +592,7 @@ function RecapDialog({
             {runs.map((r) => (
               <div
                 key={r.runId}
-                className="flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2.5"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-raised px-4 py-2.5"
               >
                 <span className="flex-1 font-semibold">{r.roleName}</span>
                 <span className="text-sm text-soft">{r.pct}%</span>

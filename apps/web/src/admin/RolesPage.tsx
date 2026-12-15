@@ -100,7 +100,7 @@ export function RolesPage() {
       ) : (
         <div className="flex flex-wrap items-start gap-6">
           <section
-            className="flex min-w-0 flex-[1_1_220px] flex-col gap-1"
+            className="-mx-4 flex min-w-0 basis-full gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-[1_1_220px] sm:flex-col sm:gap-1 sm:overflow-visible sm:px-0 sm:pb-0"
             aria-label="Roles"
           >
             {roles.data?.map((r) => (
@@ -114,10 +114,10 @@ export function RolesPage() {
                   })
                 }
                 className={cx(
-                  'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-left text-sm font-medium',
+                  'flex min-h-11 flex-none items-center gap-3 rounded-[10px] border px-3 text-left text-sm font-medium whitespace-nowrap sm:flex-auto sm:border-transparent',
                   r.id === selectedId
-                    ? 'bg-active text-white'
-                    : 'text-soft hover:bg-raised',
+                    ? 'border-accent bg-active text-white'
+                    : 'border-line text-soft hover:bg-raised',
                 )}
               >
                 <span
@@ -131,7 +131,7 @@ export function RolesPage() {
             <button
               type="button"
               onClick={() => setNewRole(true)}
-              className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-medium text-accent-2 hover:bg-raised"
+              className="flex min-h-11 flex-none items-center gap-3 rounded-[10px] border border-dashed border-line px-3 text-sm font-medium whitespace-nowrap text-accent-2 hover:bg-raised sm:border-transparent"
             >
               <Icon name="plus" size={16} /> New role
             </button>

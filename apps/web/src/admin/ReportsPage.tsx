@@ -113,12 +113,19 @@ export function ReportsPage() {
                 <button
                   key={r.id}
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     void navigate({
                       to: '/admin/reports',
                       search: { id: r.id },
                     })
-                  }
+                    // On a phone the detail sits below the list: bring it into view.
+                    if (window.matchMedia('(max-width: 899px)').matches)
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById('report-detail')
+                          ?.scrollIntoView({ behavior: 'smooth' }),
+                      )
+                  }}
                   className={cx(
                     'flex flex-col gap-1.5 rounded-[14px] border p-4 text-left',
                     on
@@ -145,7 +152,14 @@ export function ReportsPage() {
               )
             })}
           </section>
-          {selected && <ReportDetail key={selected.id} report={selected} />}
+          {selected && (
+            <div
+              id="report-detail"
+              className="min-w-0 flex-[1_1_360px] scroll-mt-20"
+            >
+              <ReportDetail key={selected.id} report={selected} />
+            </div>
+          )}
         </div>
       )}
     </>

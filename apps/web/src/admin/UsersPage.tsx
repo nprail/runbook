@@ -106,23 +106,24 @@ function UserRow({
     onError: (e) => toast((e as Error).message, 'bad'),
   })
   return (
-    <Card className="flex flex-wrap items-center gap-4 p-4">
-      <div className="grid size-10 place-items-center rounded-full bg-raised text-sm font-bold text-soft">
-        {user.name
-          .split(/\s+/)
-          .map((p) => p[0])
-          .slice(0, 2)
-          .join('')
-          .toUpperCase()}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold">
-          {user.name}{' '}
-          {self && (
-            <span className="text-sm font-normal text-muted">(you)</span>
-          )}
+    <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+      <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-4">
+        <div className="grid size-10 flex-none place-items-center rounded-full bg-raised text-sm font-bold text-soft">
+          {(user.name.match(/\p{L}[\p{L}'’-]*/gu) ?? [user.name])
+            .map((p) => p[0])
+            .slice(0, 2)
+            .join('')
+            .toUpperCase()}
         </div>
-        <div className="truncate text-sm text-muted">{user.email}</div>
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold">
+            {user.name}{' '}
+            {self && (
+              <span className="text-sm font-normal text-muted">(you)</span>
+            )}
+          </div>
+          <div className="truncate text-sm text-muted">{user.email}</div>
+        </div>
       </div>
       {user.disabled ? (
         <Chip tone="bad">Disabled</Chip>

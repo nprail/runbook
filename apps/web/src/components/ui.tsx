@@ -22,6 +22,7 @@ export const cx = (...c: (string | false | null | undefined)[]) =>
 // ---------------------------------------------------------------------------
 
 export const ICONS = {
+  menu: 'M4 6h16M4 12h16M4 18h16',
   dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
   services: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   roles:
@@ -141,7 +142,7 @@ export const Button = forwardRef<
 })
 
 const FIELD =
-  'w-full rounded-[10px] border border-line bg-raised px-3 text-[15px] text-ink placeholder:text-dim focus:border-accent focus:outline-none'
+  'w-full rounded-[10px] border border-line bg-raised px-3 text-base text-ink placeholder:text-dim focus:border-accent focus:outline-none'
 
 export const Input = forwardRef<
   HTMLInputElement,

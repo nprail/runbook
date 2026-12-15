@@ -123,7 +123,9 @@ test.describe('station', () => {
     await station.getByRole('tab', { name: 'ProPresenter' }).click()
     await station.getByRole('tab', { name: /Setup/ }).click()
     await station.getByRole('button', { name: /Open today/ }).click()
-    await expect(station.getByText('Selected step')).toBeVisible()
+    await expect(
+      station.getByText('Selected step').filter({ visible: true }),
+    ).toBeVisible()
     await shot(station, '12-station', false)
 
     // The station remembers its role after a reload.

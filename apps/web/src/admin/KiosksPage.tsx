@@ -301,8 +301,8 @@ function StationRow({
     onSuccess: refresh,
   })
   return (
-    <Card className="flex flex-wrap items-center gap-4 p-4">
-      <div className="min-w-0 flex-1">
+    <Card className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+      <div className="min-w-0 flex-[1_1_14rem]">
         <div className="font-semibold">{device.name}</div>
         <div className="text-sm text-muted">
           {roleNames || 'No roles'} · {seen(device)}

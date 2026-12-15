@@ -353,7 +353,7 @@ export function RecapCard({ recap }: { recap: Recap | undefined }) {
           <dl className="flex flex-col gap-2.5">
             {rows.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 text-sm">
-                <dt className="text-soft">{k}</dt>
+                <dt className="shrink-0 text-soft">{k}</dt>
                 <dd className="text-right font-semibold">{v}</dd>
               </div>
             ))}
